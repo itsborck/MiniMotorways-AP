@@ -1,0 +1,10 @@
+name: borck
+
+game: Mini Motorways
+
+description: Mini Motorways Archipelago Test
+
+Mini Motorways:
+  goal_score: 1000
+  progression_balancing: 50
+  accessibility: items
