@@ -6,7 +6,7 @@ using MiniMotorwaysAP.Archipelago;
 [assembly: MelonInfo(
     typeof(MiniMotorwaysAP.Main),
     "Mini Motorways Archipelago",
-    "0.0.6",
+    "0.0.7",
     "itsborck"
 )]
 
@@ -23,7 +23,7 @@ namespace MiniMotorwaysAP
         {
             LoggerInstance.Msg("================================");
             LoggerInstance.Msg("Mini Motorways Archipelago");
-            LoggerInstance.Msg("Version 0.0.6");
+            LoggerInstance.Msg("Version 0.0.7");
             LoggerInstance.Msg("================================");
 
             try
@@ -31,11 +31,13 @@ namespace MiniMotorwaysAP
                 GameplayPatch.Apply(HarmonyInstance);
                 ScorePatch.Apply(HarmonyInstance);
                 CityPatch.Apply(HarmonyInstance);
+                GameTickPatch.Apply(HarmonyInstance);
 
                 ItemManager.Initialize();
+                LocalServer.Start();
 
                 LoggerInstance.Msg(
-                    "Gameplay tracking initialized!"
+                    "Archipelago integration initialized!"
                 );
             }
             catch (Exception ex)
@@ -50,6 +52,15 @@ namespace MiniMotorwaysAP
         {
             LoggerInstance.Msg(
                 $"Scene loaded: {sceneName}"
+            );
+        }
+
+        public override void OnDeinitializeMelon()
+        {
+            LocalServer.Stop();
+
+            LoggerInstance.Msg(
+                "Archipelago server stopped."
             );
         }
     }

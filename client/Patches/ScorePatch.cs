@@ -72,33 +72,33 @@ namespace MiniMotorwaysAP.Patches
         }
 
         public static void OnScoreAdded(object __instance)
-{
-    // Ignore background simulations
-    if (!GameplayPatch.IsPlaying)
-        return;
+        {
+            // Ignore background simulations
+            if (!GameplayPatch.IsPlaying)
+                return;
 
-    // Only track the player's active game
-    if (!ReferenceEquals(
-        __instance,
-        GameplayPatch.ActiveScoreModel))
-        return;
+            // Only track the player's active game
+            if (!ReferenceEquals(
+                __instance,
+                GameplayPatch.ActiveScoreModel))
+                return;
 
-    try
-    {
-        int score = (int)scoreProperty.GetValue(
-            __instance,
-            null
-        );
+            try
+            {
+                int score = (int)scoreProperty.GetValue(
+                    __instance,
+                    null
+                );
 
-        GameState.UpdateScore(score);
-    }
-    catch (Exception ex)
-    {
-        MelonLogger.Error(
-            "[AP] Score error: " + ex.Message
-        );
-    }
-}
+                GameState.UpdateScore(score);
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Error(
+                    "[AP] Score error: " + ex.Message
+                );
+            }
+        }
 
 public static void OnScoreReset(object __instance)
 {

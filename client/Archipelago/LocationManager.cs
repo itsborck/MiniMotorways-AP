@@ -51,13 +51,16 @@ namespace MiniMotorwaysAP.Archipelago
             }
         }
 
-        private static void CompleteLocation(
-            string location)
+        private static void CompleteLocation(string location)
         {
             MelonLogger.Msg("================================");
 
             MelonLogger.Msg(
                 "[AP CHECK] " + location
+            );
+
+            LocalServer.Send(
+                "CHECK " + location
             );
 
             MelonLogger.Msg("================================");

@@ -32,12 +32,14 @@ namespace MiniMotorwaysAP
                 $"[AP] {CurrentCity} | Score: {score}"
             );
 
+            Archipelago.LocalServer.Send(
+                $"SCORE {CurrentCity} {score}"
+            );
+
             Archipelago.LocationManager.CheckScore(
                 CurrentCity,
                 score
             );
-
-            Archipelago.DebugItems.CheckScore(score);
         }
 
         public static void ResetScore()
