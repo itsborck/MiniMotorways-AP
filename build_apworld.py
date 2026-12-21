@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 
-SOURCE = ROOT / "apworld" / "mini_motorways"
+SOURCE = ROOT / "apworld"
 
 OUTPUT = ROOT / "dist"
 

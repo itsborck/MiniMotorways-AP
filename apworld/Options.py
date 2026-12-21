@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import PerGameCommonOptions, Range
+from apworld.Options import PerGameCommonOptions, Range
 
 
 class GoalScore(Range):
