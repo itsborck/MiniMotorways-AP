@@ -142,7 +142,7 @@ namespace MiniMotorwaysAP.Archipelago
 
                                     if (command.Length == 0)
                                         continue;
-                                    
+
                                     if (command.ToUpperInvariant() == "QUEUE")
                                     {
                                         int pending;
@@ -160,7 +160,13 @@ namespace MiniMotorwaysAP.Archipelago
 
                                         continue;
                                     }
-
+                                    if (command.StartsWith(
+                                        "WEEKLY_",
+                                        StringComparison.Ordinal))
+                                    {
+                                        HandleWeeklyCommand(command);
+                                        continue;
+                                    }
                                     if (command.ToUpperInvariant() == "PING")
                                     {
                                         writer.WriteLine("PONG");
@@ -218,27 +224,48 @@ namespace MiniMotorwaysAP.Archipelago
                         }
                     }
                 }
+                catch (ThreadAbortException)
+                {
+                    // Unity is terminating the background thread.
+                    throw;
+                }
+                catch (ObjectDisposedException) when (!running)
+                {
+                    break;
+                }
+                catch (SocketException) when (!running)
+                {
+                    break;
+                }
                 catch (Exception ex)
                 {
                     if (running)
                     {
                         MelonLogger.Error(
-                            "[AP SERVER] " + ex.ToString()
+                            "[AP SERVER] " + ex
                         );
                     }
                 }
                 finally
                 {
+                    WeeklyRewardManager.Disconnect();
+                    bool wasConnected;
+
                     lock (sync)
                     {
+                        wasConnected = client != null;
+
                         client = null;
                         incoming.Clear();
                         outgoing.Clear();
                     }
 
-                    MelonLogger.Msg(
-                        "[AP SERVER] Client disconnected."
-                    );
+                    if (running && wasConnected)
+                    {
+                        MelonLogger.Msg(
+                            "[AP SERVER] Client disconnected."
+                        );
+                    }
                 }
             }
         }
@@ -281,6 +308,69 @@ namespace MiniMotorwaysAP.Archipelago
             }
         }
 
+        private static void HandleWeeklyCommand(string command)
+        {
+            string[] parts = command.Split(
+                new char[] { ' ' },
+                StringSplitOptions.RemoveEmptyEntries
+            );
+
+            if (parts.Length == 0)
+                return;
+
+            int count;
+
+            switch (parts[0])
+            {
+                case "WEEKLY_BEGIN":
+
+                    if (parts.Length != 3 ||
+                        !int.TryParse(parts[1], out count) ||
+                        count < 0 || 
+                        !System.Text.RegularExpressions.Regex.IsMatch(
+                            parts[2],
+                            @"^[a-zA-Z0-9_\-]+$"
+                        ))
+                    {
+                        throw new IOException(
+                            "Invalid weekly reward session."
+                        );
+                    }
+
+                    WeeklyRewardManager.BeginSync(count, parts[2]);
+                    break;
+
+                case "WEEKLY_SET":
+
+                    if (parts.Length != 4 ||
+                        !int.TryParse(parts[3], out count) ||
+                        count < 0)
+                    {
+                        throw new IOException(
+                            "Invalid weekly reward count."
+                        );
+                    }
+
+                    WeeklyRewardManager.SetRewards(
+                        parts[1],
+                        parts[2],
+                        count
+                    );
+
+                    break;
+
+                case "WEEKLY_END":
+
+                    WeeklyRewardManager.EndSync();
+                    break;
+
+                default:
+
+                    throw new IOException(
+                        "Unknown weekly reward command."
+                    );
+            }
+        }
         private static void ProcessCommand(string command)
         {
             MelonLogger.Msg(
@@ -401,23 +491,47 @@ namespace MiniMotorwaysAP.Archipelago
 
         public static void Stop()
         {
+            if (!running)
+                return;
+
             running = false;
 
             try
             {
                 listener?.Stop();
-
-                lock (sync)
-                {
-                    client?.Close();
-                }
-
-                serverThread?.Join(1000);
             }
-            catch
+            catch (ObjectDisposedException)
             {
-                // Server is shutting down.
             }
+
+            lock (sync)
+            {
+                client?.Close();
+
+                incoming.Clear();
+                outgoing.Clear();
+            }
+
+            if (serverThread != null &&
+                serverThread.IsAlive &&
+                serverThread != Thread.CurrentThread)
+            {
+                if (!serverThread.Join(1000))
+                {
+                    MelonLogger.Warning(
+                        "[AP SERVER] Server thread shutdown timed out."
+                    );
+
+                    return;
+                }
+            }
+
+            serverThread = null;
+            listener = null;
+
+            MelonLogger.Msg(
+                "[AP SERVER] Server stopped."
+            );
         }
     }
 }

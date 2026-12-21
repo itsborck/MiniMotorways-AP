@@ -1,47 +1,76 @@
 from BaseClasses import Item, ItemClassification
 
+from .Cities import (
+    CITIES,
+    CITY_IDS,
+    MODES,
+    MODE_IDS,
+    get_map_name
+)
+
 
 class MiniMotorwaysItem(Item):
     game = "Mini Motorways"
 
 
-item_table = {
-    "10 Road Tiles": (
-        8800000,
-        ItemClassification.filler
-    ),
-    "20 Road Tiles": (
-        8800001,
-        ItemClassification.useful
-    ),
-    "Motorway": (
-        8800002,
-        ItemClassification.useful
-    ),
-    "Bridge": (
-        8800003,
-        ItemClassification.useful
-    ),
-    "Roundabout": (
-        8800004,
-        ItemClassification.useful
-    ),
-    "Traffic Lights": (
-        8800005,
-        ItemClassification.useful
-    ),
-    "Tunnel": (
-        8800006,
-        ItemClassification.useful
+CITY_ITEM_BASE = 8800100
+WEEKLY_ITEM_BASE = 8801000
+FILLER_BASE = 8802000
+
+
+item_table = {}
+
+city_unlock_items = set()
+weekly_reward_items = set()
+
+
+def city_item_name(city):
+    return f"Unlock {CITIES[city]}"
+
+
+def weekly_item_name(city, mode):
+    return (
+        f"{get_map_name(city, mode)}"
+        " - Progressive Weekly Rewards"
     )
-}
 
 
-item_pool = {
-    "10 Road Tiles": 3,
-    "20 Road Tiles": 2,
-    "Motorway": 2,
-    "Bridge": 1,
-    "Roundabout": 1,
-    "Traffic Lights": 1
+def weekly_item_id(city, mode):
+    return (
+        WEEKLY_ITEM_BASE
+        + CITY_IDS[city] * 10
+        + MODE_IDS[mode]
+    )
+
+
+for city in CITIES:
+    name = city_item_name(city)
+
+    item_table[name] = (
+        CITY_ITEM_BASE + CITY_IDS[city],
+        ItemClassification.progression
+    )
+
+    city_unlock_items.add(name)
+
+    for mode in MODES:
+        name = weekly_item_name(city, mode)
+
+        item_table[name] = (
+            weekly_item_id(city, mode),
+            ItemClassification.progression
+        )
+
+        weekly_reward_items.add(name)
+
+
+item_table["Nothing"] = (
+    FILLER_BASE,
+    ItemClassification.filler
+)
+
+
+item_name_groups = {
+    "City Unlocks": city_unlock_items,
+    "Weekly Rewards": weekly_reward_items
 }

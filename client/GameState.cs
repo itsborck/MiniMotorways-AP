@@ -1,4 +1,6 @@
 using MelonLoader;
+using MiniMotorwaysAP.Archipelago;
+using MiniMotorwaysAP.Patches;
 
 namespace MiniMotorwaysAP
 {
@@ -9,44 +11,72 @@ namespace MiniMotorwaysAP
 
         public static int CurrentScore = 0;
 
-        public static void StartRun(
-            string city,
-            string mode)
+        public static string GetAPMode()
+        {
+            if (ChallengePatch.ChallengeType == "City")
+            {
+                int index = ChallengePatch.ChallengeIndex;
+
+                switch (index)
+                {
+                    case 0:
+                        return "challenge_1";
+
+                    case 1:
+                        return "challenge_2";
+
+                    case 2:
+                        return "challenge_3";
+
+                    default:
+                        return null;
+                }
+            }
+
+            if (ChallengePatch.ChallengeType != "None")
+                return null;
+
+            switch (CurrentMode)
+            {
+                case "Normal":
+                    return "normal";
+
+                case "Expert":
+                    return "expert";
+
+                default:
+                    return null;
+            }
+        }
+
+        public static void StartRun(string city, string mode)
         {
             CurrentCity = city;
             CurrentMode = mode;
             CurrentScore = 0;
 
-            MelonLogger.Msg("================================");
-            MelonLogger.Msg("[AP] New run started");
-            MelonLogger.Msg($"[AP] City: {CurrentCity}");
-            MelonLogger.Msg($"[AP] Mode: {CurrentMode}");
-            MelonLogger.Msg("================================");
+            MelonLogger.Msg(
+                $"[AP] Run started | {city} | {mode}"
+            );
         }
 
         public static void UpdateScore(int score)
         {
             CurrentScore = score;
 
-            MelonLogger.Msg(
-                $"[AP] {CurrentCity} | Score: {score}"
-            );
+            string mode = GetAPMode();
 
-            Archipelago.LocalServer.Send(
-                $"SCORE {CurrentCity} {score}"
-            );
+            if (mode == null)
+                return;
 
-            Archipelago.LocationManager.CheckScore(
-                CurrentCity,
-                score
+            LocalServer.Send(
+                $"SCORE {CurrentCity} {mode} {score}"
             );
         }
 
         public static void ResetScore()
         {
             CurrentScore = 0;
-
-            MelonLogger.Msg("[AP] Score reset.");
         }
     }
 }

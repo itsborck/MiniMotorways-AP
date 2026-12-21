@@ -1,9 +1,50 @@
+# .NET
 bin/
 obj/
 *.dll
 *.pdb
 *.user
+*.suo
+.vs/
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+*.spec
+*.apworld
+*.zip
+*.exe
+
+# Local configuration
 .env
-.vscode/
+python.txt
+Loader.cfg
+
+# Release configuration template
+!release/Loader.cfg
+
+# Debug output
+*.log
+AP_Inspection.txt
+AP_ProgressionInspection.txt
+ProgressionDebug.txt
+CityDebug.txt
+VanillaUnlocks.txt
+BeforeResume.txt
+AfterResume.txt
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/*
+!.vscode/tasks.json
+!.vscode/extensions.json

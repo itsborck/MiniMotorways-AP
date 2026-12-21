@@ -1,7 +1,7 @@
-﻿using MelonLoader;
-using System;
-using MiniMotorwaysAP.Patches;
+﻿using System;
+using MelonLoader;
 using MiniMotorwaysAP.Archipelago;
+using MiniMotorwaysAP.Patches;
 
 [assembly: MelonInfo(
     typeof(MiniMotorwaysAP.Main),
@@ -21,38 +21,34 @@ namespace MiniMotorwaysAP
     {
         public override void OnInitializeMelon()
         {
-            LoggerInstance.Msg("================================");
-            LoggerInstance.Msg("Mini Motorways Archipelago");
-            LoggerInstance.Msg("Version 0.0.7");
-            LoggerInstance.Msg("================================");
-
             try
             {
-                GameplayPatch.Apply(HarmonyInstance);
-                ScorePatch.Apply(HarmonyInstance);
-                CityPatch.Apply(HarmonyInstance);
-                GameTickPatch.Apply(HarmonyInstance);
+                ApplyPatches();
 
                 ItemManager.Initialize();
                 LocalServer.Start();
 
                 LoggerInstance.Msg(
-                    "Archipelago integration initialized!"
+                    "[AP] Integration initialized."
                 );
             }
             catch (Exception ex)
             {
-                LoggerInstance.Error(ex.ToString());
+                LoggerInstance.Error(
+                    "[AP] Initialization failed.\n" + ex
+                );
             }
         }
 
-        public override void OnSceneWasLoaded(
-            int buildIndex,
-            string sceneName)
+        private void ApplyPatches()
         {
-            LoggerInstance.Msg(
-                $"Scene loaded: {sceneName}"
-            );
+            GameplayPatch.Apply(HarmonyInstance);
+            ScorePatch.Apply(HarmonyInstance);
+            CityPatch.Apply(HarmonyInstance);
+            GameTickPatch.Apply(HarmonyInstance);
+            ChallengePatch.Apply(HarmonyInstance);
+            ResumePatch.Apply(HarmonyInstance);
+            WeeklyProgressionPatch.Apply(HarmonyInstance);
         }
 
         public override void OnDeinitializeMelon()
@@ -60,7 +56,7 @@ namespace MiniMotorwaysAP
             LocalServer.Stop();
 
             LoggerInstance.Msg(
-                "Archipelago server stopped."
+                "[AP] Integration stopped."
             );
         }
     }

@@ -5,41 +5,37 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 
 SOURCE = ROOT / "apworld"
+OUTPUT = ROOT
 
-OUTPUT = ROOT / "dist"
-
-OUTPUT.mkdir(exist_ok=True)
-
-APWORLD = OUTPUT / "mini_motorways.apworld"
+PACKAGE_NAME = "mini_motorways"
+APWORLD = OUTPUT / f"{PACKAGE_NAME}.apworld"
 
 
 def build():
-    if not (SOURCE / "__init__.py").exists():
+    if not (SOURCE / "__init__.py").is_file():
         raise FileNotFoundError(
-            "Missing mini_motorways/__init__.py"
+            "Missing apworld/__init__.py"
         )
 
-    with ZipFile(
-        APWORLD,
-        "w",
-        ZIP_DEFLATED
-    ) as archive:
+    OUTPUT.mkdir(parents=True, exist_ok=True)
 
-        for file in SOURCE.rglob("*"):
+    with ZipFile(APWORLD, "w", ZIP_DEFLATED) as archive:
+
+        for file in sorted(SOURCE.rglob("*")):
             if not file.is_file():
                 continue
 
             if "__pycache__" in file.parts:
                 continue
 
-            if file.suffix == ".pyc":
+            if file.suffix in {".pyc", ".pyo"}:
                 continue
 
-            relative = file.relative_to(SOURCE.parent)
+            relative = Path(PACKAGE_NAME) / file.relative_to(SOURCE)
 
             archive.write(file, relative.as_posix())
 
-            print(f"Added: {relative}")
+            print(f"Added {relative}")
 
     print()
     print("APWorld built successfully!")

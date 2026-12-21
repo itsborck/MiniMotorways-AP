@@ -1,15 +1,76 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup>
-  <TargetFramework>net472</TargetFramework>
-  <LangVersion>latest</LangVersion>
-  <PlatformTarget>x86</PlatformTarget>
-  <GameDir Condition="'$(GameDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Mini Motorways</GameDir>
-  <M>$(GameDir)\Mini Motorways_Data\Managed</M>
-  <L>$(GameDir)\MelonLoader\net35</L>
- </PropertyGroup>
- <ItemGroup>
-  <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/>
-  <Reference Include="$(L)\MelonLoader.dll;$(L)\0Harmony.dll;$(M)\UnityEngine.CoreModule.dll;$(M)\UnityEngine.UI.dll;$(M)\UnityEngine.UIModule.dll;$(M)\UnityEngine.TextRenderingModule.dll;$(M)\UnityEngine.InputLegacyModule.dll;$(M)\UnityEngine.IMGUIModule.dll" Private="false"/>
-  <Reference Condition="Exists('$(M)\netstandard.dll')" Include="$(M)\netstandard.dll" Private="false"/>
- </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>NativeMenu</AssemblyName>
+    <RootNamespace>APMenu</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x86</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Mini Motorways</GameDir>
+
+    <ManagedDir>$(GameDir)\Mini Motorways_Data\Managed</ManagedDir>
+    <LoaderDir>$(GameDir)\MelonLoader\net35</LoaderDir>
+    <MenuDir>$(GameDir)\UserData\APMenu</MenuDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference
+      Include="Microsoft.NETFramework.ReferenceAssemblies"
+      Version="1.0.3"
+      PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(LoaderDir)\MelonLoader.dll"
+               Private="false" />
+
+    <Reference Include="$(LoaderDir)\0Harmony.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.UI.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.UIModule.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.TextRenderingModule.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll"
+               Private="false" />
+
+    <Reference Include="$(ManagedDir)\netstandard.dll"
+               Condition="Exists('$(ManagedDir)\netstandard.dll')"
+               Private="false" />
+  </ItemGroup>
+
+  <Target Name="DeployMenu" AfterTargets="Build" Condition="'$(DeployToGame)' != 'false'">
+
+    <MakeDir Directories="$(MenuDir)" />
+
+    <Copy
+      SourceFiles="$(TargetPath)"
+      DestinationFolder="$(GameDir)\Mods\"
+      SkipUnchangedFiles="true" />
+
+    <Copy
+      SourceFiles="$(MSBuildProjectDirectory)\NativeClient.py;$(MSBuildProjectDirectory)\GoalManager.py"
+      DestinationFolder="$(MenuDir)\"
+      SkipUnchangedFiles="true" />
+
+    <Message
+      Text="Archipelago menu and Python client deployed."
+      Importance="high" />
+
+  </Target>
+
 </Project>

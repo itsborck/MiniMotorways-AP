@@ -30,7 +30,7 @@
     </Reference>
   </ItemGroup>
 
-  <Target Name="DeployMod" AfterTargets="Build">
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(DeployToGame)' != 'false'">
     <Copy
       SourceFiles="$(TargetPath)"
       DestinationFolder="$(GameDir)\Mods\" />
@@ -39,5 +39,11 @@
       Text="MiniMotorwaysAP deployed successfully!"
       Importance="high" />
   </Target>
+
+  <ItemGroup>
+    <Compile Remove="UI\**\*.cs" />
+    <EmbeddedResource Remove="UI\**\*" />
+    <None Remove="UI\**\*" />
+  </ItemGroup>
 
 </Project>

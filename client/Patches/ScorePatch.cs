@@ -100,17 +100,17 @@ namespace MiniMotorwaysAP.Patches
             }
         }
 
-public static void OnScoreReset(object __instance)
-{
-    if (!GameplayPatch.IsPlaying)
-        return;
+        public static void OnScoreReset(object __instance)
+        {
+            if (!GameplayPatch.IsPlaying)
+                return;
 
-    if (!ReferenceEquals(
-        __instance,
-        GameplayPatch.ActiveScoreModel))
-        return;
+            if (!ReferenceEquals(
+                __instance,
+                GameplayPatch.ActiveScoreModel))
+                return;
 
-    GameState.ResetScore();
-}
+            GameState.ResetScore();
+        }
     }
 }

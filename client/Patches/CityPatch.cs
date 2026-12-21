@@ -8,17 +8,26 @@ namespace MiniMotorwaysAP.Patches
     public static class CityPatch
     {
         private static FieldInfo cityNameField;
+
         private static PropertyInfo modeProperty;
+
+        private static PropertyInfo instanceIdProperty;
+
+        public static string CurrentInstanceId = "";
 
         public static void Apply(HarmonyLib.Harmony harmony)
         {
-            Type cityType = GameAssembly.GetTypeByName(
-    "Motorways.Models.CityModel"
-);
+            Type cityType =
+                GameAssembly.GetTypeByName(
+                    "Motorways.Models.CityModel"
+                );
 
             if (cityType == null)
             {
-                MelonLogger.Error("CityModel not found.");
+                MelonLogger.Error(
+                    "[AP] CityModel not found."
+                );
+
                 return;
             }
 
@@ -32,15 +41,22 @@ namespace MiniMotorwaysAP.Patches
                 "Mode"
             );
 
+            instanceIdProperty = AccessTools.Property(
+                cityType,
+                "InstanceId"
+            );
+
             MethodInfo startGame = AccessTools.Method(
                 cityType,
                 "StartGameInMode"
             );
 
-            if (startGame == null || cityNameField == null)
+            if (startGame == null ||
+                cityNameField == null ||
+                modeProperty == null)
             {
                 MelonLogger.Error(
-                    "City tracking members not found."
+                    "[AP] City tracking members missing."
                 );
 
                 return;
@@ -54,51 +70,72 @@ namespace MiniMotorwaysAP.Patches
                 )
             );
 
-            MelonLogger.Msg("[AP] City detection patched!");
-        }
-
-        public static void OnGameStarted(object __instance)
-{
-    try
-    {
-        string city = cityNameField.GetValue(
-            __instance
-        ) as string;
-
-        object modeValue = modeProperty?.GetValue(
-            __instance,
-            null
-        );
-
-        string mode = modeValue?.ToString()
-            ?? "Unknown";
-
-        // Ignore background simulations
-        if (mode == "Background")
-        {
             MelonLogger.Msg(
-                "[AP] Ignoring background simulation."
+                "[AP] City detection patched."
             );
-
-            return;
         }
 
-        // Ignore invalid cities
-        if (string.IsNullOrEmpty(city) ||
-            city == "None" ||
-            city == "Unknown")
+        public static void OnGameStarted(
+            object __instance)
         {
-            return;
-        }
+            try
+            {
+                string city =
+                    cityNameField.GetValue(
+                        __instance
+                    ) as string;
 
-        GameState.StartRun(city, mode);
-    }
-    catch (Exception ex)
-    {
-        MelonLogger.Error(
-            "[AP] City detection error: " + ex.Message
-        );
-    }
-}
+                string mode = modeProperty
+                    .GetValue(__instance, null)
+                    ?.ToString() ?? "Unknown";
+
+                if (mode == "Background")
+                    return;
+
+                if (string.IsNullOrEmpty(city) ||
+                    city == "None" ||
+                    city == "Unknown")
+                {
+                    return;
+                }
+
+                CurrentInstanceId =
+                    instanceIdProperty
+                        ?.GetValue(__instance, null)
+                        ?.ToString() ?? "";
+
+                MelonLogger.Msg(
+                    "[AP SAVE] ========================"
+                );
+
+                MelonLogger.Msg(
+                    $"[AP SAVE] City: {city}"
+                );
+
+                MelonLogger.Msg(
+                    $"[AP SAVE] Mode: {mode}"
+                );
+
+                MelonLogger.Msg(
+                    $"[AP SAVE] Instance ID: {CurrentInstanceId}"
+                );
+
+                MelonLogger.Msg(
+                    "[AP SAVE] ========================"
+                );
+
+                GameState.StartRun(
+                    city,
+                    mode
+                );
+            }
+            catch (Exception ex)
+            {
+                MelonLogger.Error(
+                    "[AP SAVE] City detection error: " +
+                    ex
+                );
+            }
+        }
     }
 }

@@ -92,6 +92,7 @@ namespace MiniMotorwaysAP.Patches
 
         public static void OnEnter(object __instance)
         {
+            ResumePatch.Reset();
             IsPlaying = false;
             ActiveScoreModel = null;
             activeScreen = __instance;

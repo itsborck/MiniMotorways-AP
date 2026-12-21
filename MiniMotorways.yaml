@@ -1,10 +1,138 @@
-name: borck
+name: Player
 
 game: Mini Motorways
 
-description: Mini Motorways Archipelago Test
+description: Mini Motorways Archipelago
 
 Mini Motorways:
-  goal_score: 1000
+
+  # ==================================================
+  # General Settings
+  # ==================================================
+
+  # Controls how aggressively Archipelago balances
+  # progression between players.
   progression_balancing: 50
+
+  # Determines accessibility requirements.
   accessibility: items
+
+
+  # ==================================================
+  # City Settings
+  # ==================================================
+
+  # Number of cities included in the randomizer.
+  #
+  # Minimum: 1
+  # Maximum: 28
+
+  city_count: 28
+
+
+  # Choose your starting city.
+  #
+  # Available options:
+  #
+  # any
+  # los_angeles
+  # beijing
+  # mexico_city
+  # dar_es_salaam
+  # moscow
+  # tokyo
+  # munich
+  # manila
+  # zurich
+  # rio_de_janeiro
+  # dubai
+  # wellington
+  # warsaw
+  # chiang_mai
+  # lisbon
+  # busan
+  # london
+  # mumbai
+  # new_york_city
+  # reykjavik
+  # vancouver
+  # cairns
+  # copenhagen
+  # hong_kong
+  # cape_town
+  # istanbul
+  # singapore
+  # rome
+
+  starting_city: any
+
+
+  # Number of cities unlocked at the beginning.
+  #
+  # Additional starting cities are randomized.
+  # Cannot exceed city_count.
+
+  starting_city_count: 1
+
+
+  # ==================================================
+  # Weekly Progression
+  # ==================================================
+
+  # Number of weekly location checks per city.
+  #
+  # Completing a week sends a location check.
+  #
+  # Minimum: 1
+  # Maximum: 20
+
+  weekly_checks: 8
+
+
+  # Number of weekly upgrades initially available
+  # for every included city.
+  #
+  # Setting this to 2 allows upgrades after
+  # Weeks 1 and 2 without receiving any items.
+  #
+  # Cannot exceed weekly_checks.
+
+  starting_weekly_rewards: 0
+
+
+  # ==================================================
+  # Additional Locations
+  # ==================================================
+
+  # Include score requirements that originally
+  # contributed to unlocking cities.
+  #
+  # Adds up to 27 additional locations.
+  #
+  # true: Enabled
+  # false: Disabled
+
+  vanilla_unlock_checks: true
+
+
+  # ==================================================
+  # Victory Conditions
+  # ==================================================
+
+  # Number of different cities that must reach
+  # the required score to achieve victory.
+  #
+  # 0 requires every included city.
+  #
+  # Cannot exceed city_count.
+
+  required_maps: 10
+
+
+  # Number of trips required in a single run
+  # to complete a city.
+  #
+  # Minimum: 100
+  # Maximum: 10000
+
+  normal_goal_score: 1000
