@@ -16,78 +16,33 @@ namespace MiniMotorwaysAP.Patches
 
         public static void Apply(HarmonyLib.Harmony harmony)
         {
-            Type screenType = GameAssembly.GetTypeByName(
-    "Motorways.Views.GameUIScreen"
-);
+            Type screenType = GameAssembly.GetTypeByName("Motorways.Views.GameUIScreen");
 
             if (screenType == null)
             {
-                MelonLogger.Error(
-                    "[AP] GameUIScreen not found."
-                );
+                MelonLogger.Error("[AP] GameUIScreen not found.");
                 return;
             }
+            scoreModelField = AccessTools.Field(screenType, "_scoreModel");
+            MethodInfo enter = AccessTools.Method(screenType, "OnTransitionedIn");
+            MethodInfo exit = AccessTools.Method(screenType, "OnTransitionedOut");
+            MethodInfo leaving = AccessTools.Method(screenType, "TransitionOut");
 
-            scoreModelField = AccessTools.Field(
-                screenType,
-                "_scoreModel"
-            );
-
-            MethodInfo enter = AccessTools.Method(
-                screenType,
-                "OnTransitionedIn"
-            );
-
-            MethodInfo exit = AccessTools.Method(
-                screenType,
-                "OnTransitionedOut"
-            );
-
-            MethodInfo leaving = AccessTools.Method(
-                screenType,
-                "TransitionOut"
-            );
-
-            if (scoreModelField == null ||
-                enter == null ||
-                exit == null)
+            if (scoreModelField == null || enter == null || exit == null)
             {
-                MelonLogger.Error(
-                    "[AP] Gameplay members not found."
-                );
+                MelonLogger.Error("[AP] Gameplay members not found.");
                 return;
             }
 
-            harmony.Patch(
-                enter,
-                postfix: new HarmonyMethod(
-                    typeof(GameplayPatch),
-                    nameof(OnEnter)
-                )
-            );
+            harmony.Patch(enter, postfix: new HarmonyMethod(typeof(GameplayPatch), nameof(OnEnter)));
 
-            harmony.Patch(
-                exit,
-                postfix: new HarmonyMethod(
-                    typeof(GameplayPatch),
-                    nameof(OnExit)
-                )
-            );
+            harmony.Patch(exit, postfix: new HarmonyMethod(typeof(GameplayPatch), nameof(OnExit)));
 
             if (leaving != null)
             {
-                harmony.Patch(
-                    leaving,
-                    prefix: new HarmonyMethod(
-                        typeof(GameplayPatch),
-                        nameof(OnExit)
-                    )
-                );
+                harmony.Patch(leaving, prefix: new HarmonyMethod(typeof(GameplayPatch), nameof(OnExit)));
             }
-
-            MelonLogger.Msg(
-                "[AP] Gameplay detection patched!"
-            );
+            MelonLogger.Msg("[AP] Gameplay detection patched!");
         }
 
         public static void OnEnter(object __instance)
@@ -99,22 +54,16 @@ namespace MiniMotorwaysAP.Patches
 
             try
             {
-                ActiveScoreModel =
-                    scoreModelField.GetValue(__instance);
-
+                ActiveScoreModel = scoreModelField.GetValue(__instance);
                 IsPlaying = ActiveScoreModel != null;
 
                 if (IsPlaying)
                 {
-                    MelonLogger.Msg(
-                        "[AP] Gameplay started!"
-                    );
+                    MelonLogger.Msg("[AP] Gameplay started!");
                 }
                 else
                 {
-                    MelonLogger.Warning(
-                        "[AP] No active ScoreModel found."
-                    );
+                    MelonLogger.Warning("[AP] No active ScoreModel found.");
                 }
             }
             catch (Exception ex)
@@ -127,14 +76,10 @@ namespace MiniMotorwaysAP.Patches
         {
             if (!ReferenceEquals(activeScreen, __instance))
                 return;
-
             IsPlaying = false;
             ActiveScoreModel = null;
             activeScreen = null;
-
-            MelonLogger.Msg(
-                "[AP] Gameplay stopped!"
-            );
+            MelonLogger.Msg("[AP] Gameplay stopped!");
         }
     }
 }

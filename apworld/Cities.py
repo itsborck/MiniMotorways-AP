@@ -26,14 +26,11 @@ CITIES = {
     "CapeTown": "Cape Town",
     "Istanbul": "Istanbul",
     "Singapore": "Singapore",
-    "Rome": "Rome"
+    "Rome": "Rome",
 }
 
 
-CITY_IDS = {
-    city: index
-    for index, city in enumerate(CITIES)
-}
+CITY_IDS = {city: index for index, city in enumerate(CITIES)}
 
 
 MODES = {
@@ -41,35 +38,11 @@ MODES = {
     "expert": "Expert",
     "challenge_1": "Challenge 1",
     "challenge_2": "Challenge 2",
-    "challenge_3": "Challenge 3"
+    "challenge_3": "Challenge 3",
 }
 
 
-MODE_IDS = {
-    "normal": 0,
-    "expert": 1,
-    "challenge_1": 2,
-    "challenge_2": 3,
-    "challenge_3": 4
-}
-
-
-def get_enabled_modes(options):
-    modes = ["normal"]
-
-    if options.include_expert.value:
-        modes.append("expert")
-
-    if options.include_challenge_1.value:
-        modes.append("challenge_1")
-
-    if options.include_challenge_2.value:
-        modes.append("challenge_2")
-
-    if options.include_challenge_3.value:
-        modes.append("challenge_3")
-
-    return modes
+MODE_IDS = {"normal": 0, "expert": 1, "challenge_1": 2, "challenge_2": 3, "challenge_3": 4}
 
 
 def get_map_name(city, mode):

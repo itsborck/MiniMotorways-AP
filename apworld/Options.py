@@ -1,11 +1,6 @@
 from dataclasses import dataclass
 
-from Options import (
-    Choice,
-    Range,
-    DefaultOnToggle,
-    PerGameCommonOptions
-)
+from Options import Choice, Range, DefaultOnToggle, PerGameCommonOptions
 
 
 class CityCount(Range):

@@ -1,12 +1,6 @@
 from BaseClasses import Item, ItemClassification
 
-from .Cities import (
-    CITIES,
-    CITY_IDS,
-    MODES,
-    MODE_IDS,
-    get_map_name
-)
+from .Cities import CITIES, CITY_IDS, MODES, MODE_IDS, get_map_name
 
 
 class MiniMotorwaysItem(Item):
@@ -24,25 +18,31 @@ city_unlock_items = set()
 weekly_reward_items = set()
 
 
+# Filler item name: (ID offset, weight)
+FILLER_ITEMS = {
+    "5 Road Tiles": (1, 35),
+    "10 Road Tiles": (2, 20),
+    "Traffic Light": (3, 15),
+    "Roundabout": (4, 12),
+    "Bridge": (5, 8),
+    "Tunnel": (6, 5),
+    "Motorway": (7, 5),
+}
+
+
 def city_item_name(city):
     return f"Unlock {CITIES[city]}"
 
 
 def weekly_item_name(city, mode):
-    return (
-        f"{get_map_name(city, mode)}"
-        " - Progressive Weekly Rewards"
-    )
+    return f"{get_map_name(city, mode)} - Progressive Weekly Rewards"
 
 
 def weekly_item_id(city, mode):
-    return (
-        WEEKLY_ITEM_BASE
-        + CITY_IDS[city] * 10
-        + MODE_IDS[mode]
-    )
+    return WEEKLY_ITEM_BASE + CITY_IDS[city] * 10 + MODE_IDS[mode]
 
 
+# City unlocks and weekly rewards
 for city in CITIES:
     name = city_item_name(city)
 
@@ -64,13 +64,16 @@ for city in CITIES:
         weekly_reward_items.add(name)
 
 
-item_table["Nothing"] = (
-    FILLER_BASE,
-    ItemClassification.filler
-)
+# Consumable filler items
+for name, (offset, weight) in FILLER_ITEMS.items():
+    item_table[name] = (
+        FILLER_BASE + offset,
+        ItemClassification.filler
+    )
 
 
 item_name_groups = {
     "City Unlocks": city_unlock_items,
-    "Weekly Rewards": weekly_reward_items
+    "Weekly Rewards": weekly_reward_items,
+    "Filler Items": set(FILLER_ITEMS),
 }

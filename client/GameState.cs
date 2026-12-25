@@ -19,17 +19,17 @@ namespace MiniMotorwaysAP
 
                 switch (index)
                 {
-                    case 0:
-                        return "challenge_1";
+                case 0:
+                    return "challenge_1";
 
-                    case 1:
-                        return "challenge_2";
+                case 1:
+                    return "challenge_2";
 
-                    case 2:
-                        return "challenge_3";
+                case 2:
+                    return "challenge_3";
 
-                    default:
-                        return null;
+                default:
+                    return null;
                 }
             }
 
@@ -38,14 +38,14 @@ namespace MiniMotorwaysAP
 
             switch (CurrentMode)
             {
-                case "Normal":
-                    return "normal";
+            case "Normal":
+                return "normal";
 
-                case "Expert":
-                    return "expert";
+            case "Expert":
+                return "expert";
 
-                default:
-                    return null;
+            default:
+                return null;
             }
         }
 
@@ -54,24 +54,18 @@ namespace MiniMotorwaysAP
             CurrentCity = city;
             CurrentMode = mode;
             CurrentScore = 0;
-
-            MelonLogger.Msg(
-                $"[AP] Run started | {city} | {mode}"
-            );
+            MelonLogger.Msg($"[AP] Run started | {city} | {mode}");
         }
 
         public static void UpdateScore(int score)
         {
             CurrentScore = score;
-
             string mode = GetAPMode();
 
             if (mode == null)
                 return;
 
-            LocalServer.Send(
-                $"SCORE {CurrentCity} {mode} {score}"
-            );
+            LocalServer.Send($"SCORE {CurrentCity} {mode} {score}");
         }
 
         public static void ResetScore()

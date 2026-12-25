@@ -11,8 +11,7 @@ namespace MiniMotorwaysAP
         {
             if (appAssembly == null)
             {
-                foreach (Assembly assembly in
-                    AppDomain.CurrentDomain.GetAssemblies())
+                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
                 {
                     if (assembly.GetName().Name == "App")
                     {
@@ -21,7 +20,6 @@ namespace MiniMotorwaysAP
                     }
                 }
             }
-
             return appAssembly?.GetType(name);
         }
     }

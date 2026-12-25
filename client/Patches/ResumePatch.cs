@@ -27,124 +27,42 @@ namespace MiniMotorwaysAP.Patches
         public static void Apply(HarmonyLib.Harmony harmony)
         {
             Type processType =
-                GameAssembly.GetTypeByName(
-                    "Motorways.Processes.AchievementCheckingProcess"
-                );
+                GameAssembly.GetTypeByName("Motorways.Processes.AchievementCheckingProcess");
+            Type cityType = GameAssembly.GetTypeByName("Motorways.Models.CityModel");
+            Type scoreType = GameAssembly.GetTypeByName("Motorways.Models.ScoreModel");
+            Type challengeType = GameAssembly.GetTypeByName("Motorways.Models.ActiveChallengesModel");
 
-            Type cityType =
-                GameAssembly.GetTypeByName(
-                    "Motorways.Models.CityModel"
-                );
-
-            Type scoreType =
-                GameAssembly.GetTypeByName(
-                    "Motorways.Models.ScoreModel"
-                );
-
-            Type challengeType =
-                GameAssembly.GetTypeByName(
-                    "Motorways.Models.ActiveChallengesModel"
-                );
-
-            if (processType == null ||
-                cityType == null ||
-                scoreType == null ||
-                challengeType == null)
+            if (processType == null || cityType == null || scoreType == null || challengeType == null)
             {
-                MelonLogger.Error(
-                    "[AP SAVE] Resume classes missing."
-                );
-
+                MelonLogger.Error("[AP SAVE] Resume classes missing.");
                 return;
             }
+            cityModelField = AccessTools.Field(processType, "_cityModel");
+            processCityField = AccessTools.Field(processType, "_city");
+            scoreCityField = AccessTools.Field(scoreType, "_city");
+            cityNameField = AccessTools.Field(cityType, "cityName");
+            modeProperty = AccessTools.Property(cityType, "Mode");
+            instanceIdProperty = AccessTools.Property(cityType, "InstanceId");
+            scoreProperty = AccessTools.Property(scoreType, "Score");
+            challengesField = AccessTools.Field(processType, "_challenges");
+            challengeTypeField = AccessTools.Field(challengeType, "challengeType");
+            challengeIndexField = AccessTools.Field(challengeType, "cityChallengeIndex");
 
-            cityModelField = AccessTools.Field(
-                processType,
-                "_cityModel"
-            );
+            MethodInfo step =
+                processType.GetMethod("Step", BindingFlags.Instance | BindingFlags.Public |
+                                                  BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
-            processCityField = AccessTools.Field(
-                processType,
-                "_city"
-            );
-
-            scoreCityField = AccessTools.Field(
-                scoreType,
-                "_city"
-            );
-
-            cityNameField = AccessTools.Field(
-                cityType,
-                "cityName"
-            );
-
-            modeProperty = AccessTools.Property(
-                cityType,
-                "Mode"
-            );
-
-            instanceIdProperty = AccessTools.Property(
-                cityType,
-                "InstanceId"
-            );
-
-            scoreProperty = AccessTools.Property(
-                scoreType,
-                "Score"
-            );
-
-            challengesField = AccessTools.Field(
-                processType,
-                "_challenges"
-            );
-
-            challengeTypeField = AccessTools.Field(
-                challengeType,
-                "challengeType"
-            );
-
-            challengeIndexField = AccessTools.Field(
-                challengeType,
-                "cityChallengeIndex"
-            );
-
-            MethodInfo step = processType.GetMethod(
-                "Step",
-                BindingFlags.Instance |
-                BindingFlags.Public |
-                BindingFlags.NonPublic |
-                BindingFlags.DeclaredOnly
-            );
-
-            if (step == null ||
-                cityModelField == null ||
-                processCityField == null ||
-                scoreCityField == null ||
-                cityNameField == null ||
-                modeProperty == null ||
-                instanceIdProperty == null ||
-                challengesField == null ||
-                challengeTypeField == null ||
+            if (step == null || cityModelField == null || processCityField == null ||
+                scoreCityField == null || cityNameField == null || modeProperty == null ||
+                instanceIdProperty == null || challengesField == null || challengeTypeField == null ||
                 challengeIndexField == null)
             {
-                MelonLogger.Error(
-                    "[AP SAVE] Resume members missing."
-                );
-
+                MelonLogger.Error("[AP SAVE] Resume members missing.");
                 return;
             }
 
-            harmony.Patch(
-                step,
-                prefix: new HarmonyMethod(
-                    typeof(ResumePatch),
-                    nameof(OnStep)
-                )
-            );
-
-            MelonLogger.Msg(
-                "[AP SAVE] Resume detection patched!"
-            );
+            harmony.Patch(step, prefix: new HarmonyMethod(typeof(ResumePatch), nameof(OnStep)));
+            MelonLogger.Msg("[AP SAVE] Resume detection patched!");
         }
 
         public static void OnStep(object __instance)
@@ -153,106 +71,56 @@ namespace MiniMotorwaysAP.Patches
             {
                 if (!GameplayPatch.IsPlaying)
                     return;
-
-                object scoreModel =
-                    GameplayPatch.ActiveScoreModel;
+                object scoreModel = GameplayPatch.ActiveScoreModel;
 
                 if (scoreModel == null)
                     return;
 
                 // Only inspect once per active simulation.
-                if (ReferenceEquals(
-                    lastScoreModel,
-                    scoreModel))
+                if (ReferenceEquals(lastScoreModel, scoreModel))
                 {
                     return;
                 }
-
-                object processCity =
-                    processCityField.GetValue(__instance);
-
-                object activeCity =
-                    scoreCityField.GetValue(scoreModel);
+                object processCity = processCityField.GetValue(__instance);
+                object activeCity = scoreCityField.GetValue(scoreModel);
 
                 // Ignore background simulations.
-                if (activeCity == null ||
-                    !ReferenceEquals(
-                        processCity,
-                        activeCity))
+                if (activeCity == null || !ReferenceEquals(processCity, activeCity))
                 {
                     return;
                 }
-
-                object cityModel =
-                    cityModelField.GetValue(__instance);
+                object cityModel = cityModelField.GetValue(__instance);
 
                 if (cityModel == null)
                     return;
+                string city = cityNameField.GetValue(cityModel) as string;
+                string mode = modeProperty.GetValue(cityModel, null)?.ToString();
+                string instanceId = instanceIdProperty.GetValue(cityModel, null)?.ToString();
 
-                string city =
-                    cityNameField.GetValue(
-                        cityModel
-                    ) as string;
-
-                string mode =
-                    modeProperty.GetValue(
-                        cityModel,
-                        null
-                    )?.ToString();
-
-                string instanceId =
-                    instanceIdProperty.GetValue(
-                        cityModel,
-                        null
-                    )?.ToString();
-
-                if (string.IsNullOrEmpty(city) ||
-                    string.IsNullOrEmpty(mode) ||
-                    city == "Unknown" ||
-                    city == "None" ||
-                    mode == "Background")
+                if (string.IsNullOrEmpty(city) || string.IsNullOrEmpty(mode) || city == "Unknown" ||
+                    city == "None" || mode == "Background")
                 {
                     return;
                 }
-
-                object challenges =
-                    challengesField.GetValue(__instance);
+                object challenges = challengesField.GetValue(__instance);
 
                 if (challenges == null)
                     return;
-
-                string challengeType =
-                    challengeTypeField.GetValue(
-                        challenges
-                    )?.ToString() ?? "Unknown";
-
-                int challengeIndex =
-                    (int)challengeIndexField.GetValue(
-                        challenges
-                    );
-
+                string challengeType = challengeTypeField.GetValue(challenges)?.ToString() ?? "Unknown";
+                int challengeIndex = (int)challengeIndexField.GetValue(challenges);
                 int score = 0;
 
                 if (scoreProperty != null)
                 {
-                    score = (int)scoreProperty.GetValue(
-                        scoreModel,
-                        null
-                    );
+                    score = (int)scoreProperty.GetValue(scoreModel, null);
                 }
-
-                bool needsRecovery =
-                    GameState.CurrentCity != city ||
-                    GameState.CurrentMode != mode ||
-                    CityPatch.CurrentInstanceId != instanceId;
-
+                bool needsRecovery = GameState.CurrentCity != city || GameState.CurrentMode != mode ||
+                                     CityPatch.CurrentInstanceId != instanceId;
                 lastScoreModel = scoreModel;
 
-                ChallengePatch.ChallengeType =
-                    challengeType;
+                ChallengePatch.ChallengeType = challengeType;
 
-                ChallengePatch.ChallengeIndex =
-                    challengeIndex;
+                ChallengePatch.ChallengeIndex = challengeIndex;
 
                 if (!needsRecovery)
                     return;
@@ -261,38 +129,16 @@ namespace MiniMotorwaysAP.Patches
                 GameState.CurrentMode = mode;
                 GameState.CurrentScore = score;
 
-                CityPatch.CurrentInstanceId =
-                    instanceId ?? "";
+                CityPatch.CurrentInstanceId = instanceId ?? "";
 
                 WeeklyProgressionPatch.Reset();
-
-                MelonLogger.Msg(
-                    "[AP SAVE] ===== RUN RECOVERED ====="
-                );
-
-                MelonLogger.Msg(
-                    $"[AP SAVE] City: {city}"
-                );
-
-                MelonLogger.Msg(
-                    $"[AP SAVE] Mode: {mode}"
-                );
-
-                MelonLogger.Msg(
-                    $"[AP SAVE] Score: {score}"
-                );
-
-                MelonLogger.Msg(
-                    $"[AP SAVE] Instance ID: {instanceId}"
-                );
-
-                MelonLogger.Msg(
-                    $"[AP SAVE] Challenge: {challengeType}"
-                );
-
-                MelonLogger.Msg(
-                    "[AP SAVE] ========================="
-                );
+                MelonLogger.Msg("[AP SAVE] ===== RUN RECOVERED =====");
+                MelonLogger.Msg($"[AP SAVE] City: {city}");
+                MelonLogger.Msg($"[AP SAVE] Mode: {mode}");
+                MelonLogger.Msg($"[AP SAVE] Score: {score}");
+                MelonLogger.Msg($"[AP SAVE] Instance ID: {instanceId}");
+                MelonLogger.Msg($"[AP SAVE] Challenge: {challengeType}");
+                MelonLogger.Msg("[AP SAVE] =========================");
             }
             catch (Exception ex)
             {
@@ -300,10 +146,7 @@ namespace MiniMotorwaysAP.Patches
                 {
                     errorLogged = true;
 
-                    MelonLogger.Error(
-                        "[AP SAVE] Resume detection error: " +
-                        ex
-                    );
+                    MelonLogger.Error("[AP SAVE] Resume detection error: " + ex);
                 }
             }
         }

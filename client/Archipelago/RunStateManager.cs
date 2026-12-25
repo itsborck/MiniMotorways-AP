@@ -6,17 +6,13 @@ namespace MiniMotorwaysAP.Archipelago
 {
     public static class RunStateManager
     {
-        private static readonly object sync =
-            new object();
+        private static readonly object sync = new object();
 
-        private static string GetPath(
-            string instanceId)
+        private static string GetPath(string instanceId)
         {
-            string sessionId =
-                WeeklyRewardManager.SessionId;
+            string sessionId = WeeklyRewardManager.SessionId;
 
-            if (string.IsNullOrEmpty(sessionId) ||
-                string.IsNullOrEmpty(instanceId))
+            if (string.IsNullOrEmpty(sessionId) || string.IsNullOrEmpty(instanceId))
             {
                 return null;
             }
@@ -32,37 +28,17 @@ namespace MiniMotorwaysAP.Archipelago
                 return null;
             }
 
-            string directory = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData
-                ),
-                "MiniMotorwaysAP"
-            );
-
-            directory = Path.Combine(
-                directory,
-                "RunStates"
-            );
-
-            directory = Path.Combine(
-                directory,
-                sessionId
-            );
+            string directory =
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                             "MiniMotorwaysAP");
+            directory = Path.Combine(directory, "RunStates");
+            directory = Path.Combine(directory, sessionId);
 
             Directory.CreateDirectory(directory);
-
-            return Path.Combine(
-                directory,
-                runId.ToString("N") + ".txt"
-            );
+            return Path.Combine(directory, runId.ToString("N") + ".txt");
         }
 
-        public static void Save(
-            string instanceId,
-            string city,
-            int week,
-            int skipped,
-            int claimed)
+        public static void Save(string instanceId, string city, int week, int skipped, int claimed)
         {
             try
             {
@@ -73,59 +49,31 @@ namespace MiniMotorwaysAP.Archipelago
                     if (path == null)
                         return;
 
-                    string[] data =
-                    {
-                        city,
-                        week.ToString(),
-                        skipped.ToString(),
-                        claimed.ToString()
-                    };
-
+                    string[] data = { city, week.ToString(), skipped.ToString(), claimed.ToString() };
                     string temporary = path + ".tmp";
 
-                    File.WriteAllLines(
-                        temporary,
-                        data
-                    );
+                    File.WriteAllLines(temporary, data);
 
                     if (File.Exists(path))
                     {
-                        File.Replace(
-                            temporary,
-                            path,
-                            null
-                        );
+                        File.Replace(temporary, path, null);
                     }
                     else
                     {
-                        File.Move(
-                            temporary,
-                            path
-                        );
+                        File.Move(temporary, path);
                     }
-
-                    MelonLogger.Msg(
-                        $"[AP SAVE] Saved {city} | " +
-                        $"Week: {week} | " +
-                        $"Skipped: {skipped}"
-                    );
+                    MelonLogger.Msg($"[AP SAVE] Saved {city} | " + $"Week: {week} | " +
+                                    $"Skipped: {skipped}");
                 }
             }
             catch (Exception ex)
             {
-                MelonLogger.Error(
-                    "[AP SAVE] Save failed: " +
-                    ex.Message
-                );
+                MelonLogger.Error("[AP SAVE] Save failed: " + ex.Message);
             }
         }
 
-        public static bool TryLoad(
-            string instanceId,
-            string city,
-            out int week,
-            out int skipped,
-            out int claimed)
+        public static bool TryLoad(string instanceId, string city, out int week, out int skipped,
+                                   out int claimed)
         {
             week = 0;
             skipped = 0;
@@ -137,14 +85,12 @@ namespace MiniMotorwaysAP.Archipelago
                 {
                     string path = GetPath(instanceId);
 
-                    if (path == null ||
-                        !File.Exists(path))
+                    if (path == null || !File.Exists(path))
                     {
                         return false;
                     }
 
-                    string[] data =
-                        File.ReadAllLines(path);
+                    string[] data = File.ReadAllLines(path);
 
                     if (data.Length != 4)
                         return false;
@@ -152,46 +98,31 @@ namespace MiniMotorwaysAP.Archipelago
                     if (data[0] != city)
                         return false;
 
-                    if (!int.TryParse(
-                        data[1],
-                        out week))
+                    if (!int.TryParse(data[1], out week))
                     {
                         return false;
                     }
 
-                    if (!int.TryParse(
-                        data[2],
-                        out skipped))
+                    if (!int.TryParse(data[2], out skipped))
                     {
                         return false;
                     }
 
-                    if (!int.TryParse(
-                        data[3],
-                        out claimed))
+                    if (!int.TryParse(data[3], out claimed))
                     {
                         return false;
                     }
 
-                    if (week < 1 ||
-                        skipped < 0 ||
-                        skipped > week ||
-                        claimed < 0 ||
-                        claimed > week)
+                    if (week < 1 || skipped < 0 || skipped > week || claimed < 0 || claimed > week)
                     {
                         return false;
                     }
-
                     return true;
                 }
             }
             catch (Exception ex)
             {
-                MelonLogger.Error(
-                    "[AP SAVE] Load failed: " +
-                    ex.Message
-                );
-
+                MelonLogger.Error("[AP SAVE] Load failed: " + ex.Message);
                 return false;
             }
         }

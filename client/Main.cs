@@ -3,17 +3,9 @@ using MelonLoader;
 using MiniMotorwaysAP.Archipelago;
 using MiniMotorwaysAP.Patches;
 
-[assembly: MelonInfo(
-    typeof(MiniMotorwaysAP.Main),
-    "Mini Motorways Archipelago",
-    "0.0.7",
-    "itsborck"
-)]
+[assembly: MelonInfo(typeof(MiniMotorwaysAP.Main), "Mini Motorways Archipelago", "0.1.1", "itsborck")]
 
-[assembly: MelonGame(
-    "Dinosaur Polo Club",
-    "Mini Motorways"
-)]
+[assembly: MelonGame("Dinosaur Polo Club", "Mini Motorways")]
 
 namespace MiniMotorwaysAP
 {
@@ -28,15 +20,11 @@ namespace MiniMotorwaysAP
                 ItemManager.Initialize();
                 LocalServer.Start();
 
-                LoggerInstance.Msg(
-                    "[AP] Integration initialized."
-                );
+                LoggerInstance.Msg("[AP] Integration initialized.");
             }
             catch (Exception ex)
             {
-                LoggerInstance.Error(
-                    "[AP] Initialization failed.\n" + ex
-                );
+                LoggerInstance.Error("[AP] Initialization failed.\n" + ex);
             }
         }
 
@@ -55,9 +43,7 @@ namespace MiniMotorwaysAP
         {
             LocalServer.Stop();
 
-            LoggerInstance.Msg(
-                "[AP] Integration stopped."
-            );
+            LoggerInstance.Msg("[AP] Integration stopped.");
         }
     }
 }
