@@ -18,9 +18,12 @@ while playing alongside other Archipelago players.
 - Configurable city selection
 - Multiple starting cities
 - Randomized city unlocks
-- Progressive weekly rewards for each city
+- City-specific progressive weekly rewards
 - Weekly location checks
 - Optional vanilla city unlock score checks
+- Randomized consumable filler items
+- In-game item notifications
+- In-game progression tracker
 - Configurable victory conditions
 - Native Archipelago connection menu
 - Automatic reconnection
@@ -269,17 +272,118 @@ Enabling this option adds up to **27 additional locations**.
 
 # Items
 
-| Item | Description |
-| --- | --- |
-| Unlock [City] | Grants access to the specified city. |
-| [City] - Normal - Progressive Weekly Rewards | Unlocks an additional weekly upgrade selection for the specified city. |
-| Nothing | A filler item with no gameplay effect. |
+Mini Motorways Archipelago features three categories of items.
 
-Weekly upgrades are selected through the game's original weekly
-upgrade selection system.
+## City Unlocks
 
-Road tiles, motorways, bridges, tunnels, roundabouts, and traffic
-lights can be obtained through those upgrade selections.
+City unlock items grant permanent access to their corresponding
+city for the current Archipelago seed.
+
+## Progressive Weekly Rewards
+
+Progressive weekly rewards unlock additional weekly upgrade
+selections for a specific city.
+
+These rewards stack and persist between runs.
+
+## Filler Items
+
+Filler items provide additional resources that can be used during
+gameplay.
+
+| Item | Quantity | Distribution Weight |
+| --- | ---: | ---: |
+| 5 Road Tiles | 5 | 35% |
+| 10 Road Tiles | 10 | 20% |
+| Traffic Light | 1 | 15% |
+| Roundabout | 1 | 12% |
+| Bridge | 1 | 8% |
+| Tunnel | 1 | 5% |
+| Motorway | 1 | 5% |
+
+Distribution weights determine the likelihood of each item being
+selected when generating filler locations.
+
+The total number of filler items depends on your YAML settings
+and available locations.
+
+### How Filler Items Work
+
+- Resources are added directly to your in-game inventory.
+- Items received outside gameplay are queued for your next run.
+- Queued items are delivered as you complete trips.
+- Each filler item is delivered once per seed and player.
+- Restarting a city does not restore consumed filler items.
+- Delivery history is saved locally to prevent duplicate rewards
+  when reconnecting.
+
+Filler items do not affect progression requirements and are
+separate from progressive weekly rewards.
+
+> [!NOTE]
+> Filler items are consumable resources. Use them wisely!
+
+---
+
+# Progress Tracker
+
+An integrated progression tracker is available through the
+Archipelago menu after connecting to a multiworld.
+
+The tracker automatically updates as you receive items,
+complete checks, and progress toward your victory condition.
+
+## Overall Progress
+
+- Cities completed toward victory
+- Visual victory progress bar
+- Total cities unlocked
+- Total confirmed location checks
+- Required trips per city
+
+## Individual City Progress
+
+Use the Previous and Next buttons to browse your unlocked cities.
+
+Each city displays:
+
+- City name
+- Completion status
+- Weekly upgrades unlocked
+- Completed weekly checks
+- Next available vanilla score check
+
+Progress is restored when reconnecting to the same Archipelago seed.
+
+---
+
+# Item Notifications
+
+Receiving an Archipelago item displays a temporary notification
+near the bottom of the screen.
+
+Notifications are available during gameplay and on the main menu.
+
+Examples include:
+
+- Unlocked London
+- Received Los Angeles - Weekly Reward
+- Received 10 Road Tiles
+- Received Roundabout
+- Received Motorway
+
+## Notification Features
+
+- Automatic fade-in and fade-out
+- Queued notifications when receiving multiple items
+- No interruption to gameplay
+- No interference with road placement
+- Notification history tracking across reconnects
+
+Notifications appear when Archipelago receives an item.
+
+Consumable resources may take an additional trip to appear in
+your inventory while queued for delivery.
 
 ---
 
@@ -608,39 +712,91 @@ Include relevant log information when reporting an issue.
 
 Remove any sensitive information before uploading logs.
 
+## Filler items are missing
+
+- Confirm that the multiworld was generated using the updated APWorld.
+- Check the spoiler log for consumable filler items.
+- Confirm that you are playing in Classic mode.
+- Complete another trip to process queued items.
+- Verify that all release files have been updated.
+
+Some YAML configurations may generate fewer filler items than others.
+
+## Item notifications are missing
+
+- Confirm that you are connected to Archipelago.
+- Verify that both mod DLLs have been updated.
+- Verify that the bundled client has been updated.
+- Check the MelonLoader console for errors.
+
+Previously received items are not normally replayed when reconnecting.
+
+## Progress tracker is missing
+
+The progression tracker replaces the connection form after
+successfully connecting and synchronizing with Archipelago.
+
+If the tracker does not appear, disconnect and reconnect to your room.
+
+## APWorld manifest error
+
+Verify that you have installed the latest APWorld release and
+are using a compatible Archipelago installation.
+
+Custom APWorlds must be generated locally before uploading
+the generated multiworld to Archipelago.gg.
+
+Remove any duplicate installations of older Mini Motorways
+APWorlds before attempting generation again.
+
 ---
 
 # Known Issues and Limitations
 
-- This integration is currently intended for Windows and Steam.
-- Only Classic / Normal mode is supported.
-- Saved-run restoration is experimental.
-- Restrictive generation settings may cause generation failures.
-- Some city unlocks may require reopening the city selection screen.
-- Very high score requirements combined with limited weekly rewards
-  may be difficult to complete.
-- In-game item notifications are not yet implemented.
-- Dedicated in-game progression tracking is not yet implemented.
+- Only Classic / Normal mode is currently supported.
+- Expert mode and City Challenges are planned.
+- Newly unlocked cities may require reopening city selection.
+- Previously skipped weekly upgrades are not granted retroactively.
+- Consumable filler items are delivered during active gameplay.
+- Multiple queued filler items may require multiple completed trips.
+- Consumed filler items are not restored when restarting a city.
+- Some progress and delivery information is stored locally.
+- Linux and Steam Deck compatibility have not been verified.
+- Game updates may require compatibility patches.
 
+This project is currently in public testing. Please report
+unexpected behavior through GitHub Issues.
 
+---
 
 # Roadmap
 
-- [x] Native Archipelago connection menu
+## Completed
+
+- [x] Archipelago server integration
+- [x] Native connection menu
 - [x] Randomized city unlocks
+- [x] Randomized starting cities
 - [x] Progressive weekly rewards
 - [x] Weekly location checks
-- [x] Vanilla score locations
+- [x] Vanilla unlock checks
 - [x] Configurable victory conditions
-- [x] Inventory synchronization
-- [x] Saved-run restoration
-- [ ] Improved generation reliability
-- [ ] In-game item notifications
-- [ ] In-game location notifications
-- [ ] In-game progression tracker
-- [ ] City-specific weekly reward indicators
-- [ ] Expert Mode support
+- [x] Automatic reconnection
+- [x] Saved-game restoration
+- [x] Bundled Archipelago client
+- [x] Consumable filler items
+- [x] In-game item notifications
+- [x] In-game progression tracker
+
+## Planned
+
+- [ ] Expert mode support
 - [ ] City Challenge support
+- [ ] In-game location notifications
+- [ ] Configurable filler item distribution
+- [ ] Trap items
+- [ ] DeathLink support
+- [ ] Additional victory conditions
 - [ ] Additional randomizer options
 
 ---
