@@ -24,15 +24,9 @@ namespace APMenu
         private string[][] rows;
         private int index;
 
-        private Text TrackerLabel(
-            Transform parent,
-            int size,
-            float y,
-            float width = 410)
+        private Text TrackerLabel(Transform parent, int size, float y, float width = 410)
         {
-            var label = Label(
-                parent, "", size, 0, y, width, 30, ink
-            );
+            var label = Label(parent, "", size, 0, y, width, 30, ink);
 
             label.alignment = TextAnchor.MiddleCenter;
 
@@ -52,8 +46,7 @@ namespace APMenu
 
             progressBar = Box(track, "Completed", 0, 0, 0, 8);
 
-            progressBar.anchorMin =
-                progressBar.anchorMax = new Vector2(0, .5f);
+            progressBar.anchorMin = progressBar.anchorMax = new Vector2(0, .5f);
 
             progressBar.pivot = new Vector2(0, .5f);
 
@@ -74,29 +67,11 @@ namespace APMenu
             nextScore = TrackerLabel(tile, 16, -55);
 
             // City navigation
-            ButtonAt(
-                view,
-                "Previous",
-                -139,
-                -143,
-                142,
-                ink,
-                Color.white,
-                () => MoveCity(-1)
-            );
+            ButtonAt(view, "Previous", -139, -143, 142, ink, Color.white, () => MoveCity(-1));
 
             position = TrackerLabel(view, 18, -143, 120);
 
-            ButtonAt(
-                view,
-                "Next",
-                139,
-                -143,
-                142,
-                ink,
-                Color.white,
-                () => MoveCity(1)
-            );
+            ButtonAt(view, "Next", 139, -143, 142, ink, Color.white, () => MoveCity(1));
 
             dashboard.SetActive(false);
         }
@@ -130,8 +105,7 @@ namespace APMenu
 
             for (int i = 0; i < values.Length; i++)
             {
-                if (!int.TryParse(header[i], out values[i])
-                    || values[i] < 0)
+                if (!int.TryParse(header[i], out values[i]) || values[i] < 0)
                 {
                     return dashboard.activeSelf;
                 }
@@ -141,7 +115,7 @@ namespace APMenu
                 return dashboard.activeSelf;
 
             // Preserve the selected city during inventory updates.
-            var previous = rows == null ? null : rows[index][0];
+            var previous = rows?[index][0];
 
             var next = new string[parts.Length - 1][];
             int selected = 0;
@@ -162,21 +136,13 @@ namespace APMenu
             index = selected;
 
             // Overall progress
-            progressGoal.text = values[2] >= values[3]
-                ? "Goal complete!"
-                : $"Goal progress   {values[2]} / {values[3]} cities";
+            progressGoal.text = values[2] >= values[3] ? "Goal complete!" : $"Goal progress   {values[2]} / {values[3]} cities";
 
-            progressBar.sizeDelta = new Vector2(
-                410f * Math.Min(values[2], values[3]) / values[3],
-                8
-            );
+            progressBar.sizeDelta = new Vector2(410f * Math.Min(values[2], values[3]) / values[3], 8);
 
-            totals.text =
-                $"Cities open   {values[0]}/{values[1]}" +
-                $"     |     Checks   {values[4]}/{values[5]}";
+            totals.text = $"Cities open   {values[0]}/{values[1]}" + $"     |     Checks   {values[4]}/{values[5]}";
 
-            target.text =
-                $"Target   {values[6]:N0} trips per city";
+            target.text = $"Target   {values[6]:N0} trips per city";
 
             MoveCity(0);
 
@@ -198,11 +164,9 @@ namespace APMenu
             cityName.text = row[0];
             cityState.text = row[1];
 
-            rewards.text =
-                "Weekly upgrades unlocked   " + row[2];
+            rewards.text = "Weekly upgrades unlocked   " + row[2];
 
-            weekly.text =
-                "Weekly checks   " + row[3];
+            weekly.text = "Weekly checks   " + row[3];
 
             nextScore.text = row[4];
 

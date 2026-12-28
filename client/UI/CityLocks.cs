@@ -65,20 +65,55 @@ namespace APMenu
         }
 
         static PropertyInfo city;
-        static readonly object gate = new object();
+        static readonly object gate = new();
         static Process owner;
         static HashSet<string> allowed;
         internal static bool Installed;
         internal static volatile string summary = "";
         internal static volatile string Progress;
 
+        private static bool BeforeHackSetUnlocked(object __instance)
+        {
+            lock (gate)
+            {
+                // Preserve vanilla behavior outside of Archipelago.
+                if (owner == null)
+                    return true;
+                
+                try
+                {
+                    object map = buttonMap.GetValue(__instance);
+
+                    if (map == null)
+                        return true;
+                    
+                    string name = city.GetValue(map, null).ToString();
+
+                    if (name == "None")
+                        return true;
+
+                    bool unlocked = allowed != null && allowed.Contains(name);
+
+                    if (!unlocked)
+                    {
+                        MelonLogger.Msg($"[AP CITY] Prevented forced unlock: {name}");
+                        return false;
+                    }
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    MelonLogger.Error($"[AP CITY] Forced unlock check failed: " + ex.Message);
+                    return true;
+                }
+            }
+        }
         internal static void Install(HarmonyLib.Harmony harmony, Assembly app)
         {
             try
             {
                 var map = app.GetType("Motorways.MapDefinition", true);
-                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public |
-                                           BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
                 city = map.GetProperty("CityNameEnum", flags);
                 MethodInfo target = null;
                 foreach (var m in map.GetMethods(flags))
@@ -98,19 +133,28 @@ namespace APMenu
                 var screen = app.GetType("Motorways.Views.MapSelectScreen", true);
                 var button = app.GetType("Motorways.UI.MapButton", true);
                 buttonMap = AccessTools.Field(button, "_mapDefinition");
-                var select = screen.GetMethod("SelectMap", flags, null, new Type[] { button }, null);
-                var transition =
-                    screen.GetMethod("BeginTransitionIntoGame", flags, null, new Type[] { map }, null);
+                var select = screen.GetMethod("SelectMap", flags, null, [button], null);
+                var transition = screen.GetMethod("BeginTransitionIntoGame", flags, null, [map], null);
                 if (buttonMap == null || buttonMap.FieldType != map || select == null ||
                     transition == null || select.ReturnType != typeof(void) ||
                     transition.ReturnType != typeof(void))
                     throw new MissingMemberException("MapSelectScreen or MapButton signature changed");
-                harmony.Patch(transition,
-                              prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeTransition)));
-                harmony.Patch(select,
-                              prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeSelect)));
+                harmony.Patch(transition, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeTransition)));
+                harmony.Patch(select, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeSelect)));
                 Installed = true;
                 MelonLogger.Msg("[AP CITY] MapDefinition.IsLocked patched");
+
+                // Prevent the game from visually unlocking AP-locked cities.
+                var hackUnlock = button.GetMethod("HackSetUnlocked", flags, null, Type.EmptyTypes, null);
+                if (hackUnlock != null)
+                {
+                    harmony.Patch(hackUnlock, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeHackSetUnlocked)));
+                    MelonLogger.Msg("[AP CITY] HackSetUnlocked patched");
+                }
+                else
+                {
+                    MelonLogger.Warning("[AP CITY] HackSetUnlocked method not found");
+                }
             }
             catch (Exception e)
             {
@@ -122,10 +166,11 @@ namespace APMenu
         {
             lock (gate)
             {
+                ItemNotifications.Clear();
                 Progress = null;
                 owner = p;
                 summary = "Syncing cities...";
-                allowed = new HashSet<string>();
+                allowed = [];
             }
         }
 
@@ -135,6 +180,7 @@ namespace APMenu
             {
                 if (owner == p)
                 {
+                    ItemNotifications.Clear();
                     Progress = null;
                     owner = null;
                     summary = "";
@@ -164,12 +210,14 @@ namespace APMenu
                 {
                     ItemNotifications.Clear();
                     Progress = null;
+                    summary = "";
+                    Bridge.message = line;
                     return;
                 }
                 if (line.StartsWith("CITIES ", StringComparison.Ordinal))
                 {
                     var cities = line.Substring(7).Split(',');
-                    allowed = new HashSet<string>(cities);
+                    allowed = [with(cities)];
                     summary = $"Start: {cities[0]}  |  {allowed.Count} open";
                     Bridge.message = "Connected";
                 }

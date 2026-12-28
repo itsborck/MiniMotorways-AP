@@ -36,7 +36,7 @@ namespace APMenu
         {
             string config = Path.Combine(Entry.Dir, "python.txt");
             string value = File.Exists(config) ? File.ReadAllText(config).Trim().Trim('"') : "";
-            if (value.Length > 0 && !String.Equals(value, "auto", StringComparison.OrdinalIgnoreCase))
+            if (value.Length > 0 && !string.Equals(value, "auto", StringComparison.OrdinalIgnoreCase))
             {
                 var path = Environment.ExpandEnvironmentVariables(value);
                 if (!Path.IsPathRooted(path))
@@ -48,8 +48,7 @@ namespace APMenu
             string local = Path.Combine(Entry.Dir, @"python\python.exe");
             if (File.Exists(local))
                 return local;
-            foreach (var raw in (Environment.GetEnvironmentVariable("PATH") ?? "")
-                         .Split(Path.PathSeparator))
+            foreach (var raw in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
             {
                 var dir = Environment.ExpandEnvironmentVariables(raw.Trim().Trim('"'));
                 if (dir.Length == 0 || !Path.IsPathRooted(dir))
@@ -74,11 +73,18 @@ namespace APMenu
                 arguments = "-u NativeClient.py";
             }
             MelonLogger.Msg("[AP MENU] Starting " + exe);
-            var p = new Process();
-            p.StartInfo = new System.Diagnostics.ProcessStartInfo(
-                exe, arguments) { WorkingDirectory = Entry.Dir,  UseShellExecute = false,
-                                  CreateNoWindow = true,         RedirectStandardInput = true,
-                                  RedirectStandardOutput = true, RedirectStandardError = true };
+            var p = new Process
+            {
+                StartInfo = new System.Diagnostics.ProcessStartInfo(exe, arguments) 
+                {
+                    WorkingDirectory = Entry.Dir,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true, 
+                    RedirectStandardOutput = true, 
+                    RedirectStandardError = true
+                }
+            };
             p.OutputDataReceived += (s, e) =>
             { CityLocks.Receive(p, e.Data); };
             p.ErrorDataReceived += (s, e) =>

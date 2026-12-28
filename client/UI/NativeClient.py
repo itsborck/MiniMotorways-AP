@@ -6,14 +6,12 @@ import json
 import re
 import sys
 import uuid
-
 from collections import Counter
 from types import SimpleNamespace
 
+from GoalManager import GoalManager
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
-
-from GoalManager import GoalManager
 
 # Archipelago constants
 
@@ -55,7 +53,7 @@ def log(*fields):
 def endpoint(host, port):
     host = host.strip()
     secure = host.lower().startswith("wss://")
-    host = re.sub(r"^wss?://", "", host, flags=re.I)
+    host = re.sub(r"^wss?://", "", host, flags=re.IGNORECASE)
     host = host.strip("[]").lower()
     try:
         address = ipaddress.ip_address(host)
@@ -68,7 +66,6 @@ def endpoint(host, port):
         raise ValueError("Port must be between 1 and 65535.")
     scheme = "wss" if secure or host == "archipelago.gg" else "ws"
     return f"{scheme}://{host}:{int(port)}"
-
 
 async def authenticate(args, stream, send):
     seed = None
@@ -97,32 +94,128 @@ async def authenticate(args, stream, send):
             break
     return seed, packet
 
-def notify(message):
-    log(f"NOTIFY {message}")
-
+def notify(message, category="RECEIVED"):
+    message = " ".join(str(message).split())
+    log(f"NOTIFY {category}|{message}")
 
 def display_city(city):
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", city)
 
+def notify_item(item_id, sender, city_items, weekly_items):
+    source = f" from {sender}" if sender else ""
 
-def notify_item(item_id, city_items, weekly_items):
     if item_id in city_items:
         city = display_city(city_items[item_id])
 
-        notify(f"Unlocked {city}")
+        notify(f"Unlocked {city}{source}", "CITY")
         return
 
     if item_id in weekly_items:
         city = display_city(weekly_items[item_id])
 
-        notify(f"Received {city} - Weekly Reward")
+        notify(f"{city} - Weekly Reward{source}", "RECEIVED")
         return
 
     if item_id in FILLER_NAMES:
         name = FILLER_NAMES[item_id]
 
-        notify(f"Received {name}")
+        notify(f"{name}{source}", "RECEIVED")
         return
+
+class Notices:
+    def __init__(self, connected):
+        self.me = connected["slot"]
+        self.team = connected["team"]
+
+        self.players = {0: "Server"}
+        self.slots = connected["slot_info"]
+
+        self.names = {}
+        self.waiting = {}
+        self.sent = set()
+
+        self.rename(connected)
+
+    def rename(self, packet):
+        for player in packet.get("players", []):
+            if player["team"] == self.team:
+                self.players[player["slot"]] = player["alias"] or player["name"]
+
+    def player(self, slot):
+        return self.players.get(slot, f"Player {slot}")
+
+    def show_sent(self, game, item, destination):
+        name = self.names[game].get(item, f"Item #{item}")
+
+        notify(
+            f"Sent {name} to {self.player(destination)}",
+            "SENT",
+        )
+
+    async def handle(self, packet, send):
+
+        # Load item names from other games.
+        if packet["cmd"] == "DataPackage":
+            for game, data in packet["data"]["games"].items():
+                self.names[game] = {
+                    item_id: name for name, item_id in data["item_name_to_id"].items()
+                }
+
+                for item, destination in self.waiting.pop(game, []):
+                    self.show_sent(game, item, destination)
+
+            return
+
+        if packet.get("type") != "ItemSend":
+            return
+
+        item = packet["item"]
+        destination = packet["receiving"]
+
+        # Only announce items we sent to another player.
+        if item["player"] != self.me:
+            return
+
+        if destination == self.me:
+            return
+
+        # Prevent duplicate notifications.
+        key = (
+            item["location"],
+            destination,
+            item["item"],
+        )
+
+        if key in self.sent:
+            return
+
+        self.sent.add(key)
+
+        game = self.slots.get(str(destination), {}).get("game")
+
+        if not game:
+            notify(
+                f"Sent an item to {self.player(destination)}",
+                "SENT",
+            )
+
+        elif game in self.names:
+            self.show_sent(
+                game,
+                item["item"],
+                destination,
+            )
+
+        elif game in self.waiting:
+            self.waiting[game].append((item["item"], destination))
+
+        else:
+            self.waiting[game] = [(item["item"], destination)]
+
+            await send(
+                "GetDataPackage",
+                games=[game],
+            )
 
 def inventory(history, starts, city_items, weekly_items):
     allowed = list(starts)
@@ -141,7 +234,6 @@ def inventory(history, starts, city_items, weekly_items):
             raise ValueError(f"Unknown item ID {item_id}")
     return allowed, counts
 
-
 def apply_batch(history, packet, index):
     batch = [item["item"] if isinstance(item, dict) else item[0] for item in packet["items"]]
 
@@ -150,7 +242,6 @@ def apply_batch(history, packet, index):
     if index == 0:
         history.clear()
     history[index : index + len(batch)] = batch
-
 
 def validate_slot(slot):
     if slot.get("progression_version") != 1:
@@ -191,7 +282,7 @@ def progress_line(slot, goals, allowed, counts, confirmed, locations):
             continue
 
         # Convert internal city names into readable names.
-        title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", city)
+        title = display_city(city)
 
         # Weekly location progress
         weeks = set(
@@ -221,22 +312,12 @@ def progress_line(slot, goals, allowed, counts, confirmed, locations):
                 milestone = "All score checks done"
 
         # Progressive weekly rewards
-        rewards = (
-            int(slot["starting_weekly_rewards"])
-            + counts[city]
-        )
+        rewards = int(slot["starting_weekly_rewards"]) + counts[city]
 
         # Goal completion
-        state = (
-            "Complete"
-            if (city, "normal") in goals.completed
-            else "Open"
-        )
+        state = "Complete" if (city, "normal") in goals.completed else "Open"
 
-        rows.append(
-            f"{title},{state},{rewards},"
-            f"{completed_weeks}/{len(weeks)},{milestone}"
-        )
+        rows.append(f"{title},{state},{rewards},{completed_weeks}/{len(weeks)},{milestone}")
 
     return "PROGRESS " + "|".join(rows)
 
@@ -256,6 +337,7 @@ async def session(args):
 
         stream = packets()
         seed, packet = await authenticate(args, stream, send)
+        notices = Notices(packet)
 
         # Load slot information
         slot = packet["slot_data"]
@@ -269,13 +351,35 @@ async def session(args):
         missing_locations = set(packet["missing_locations"])
         confirmed_checks = set(packet["checked_locations"])
 
+        # Location notification names
+        location_names = {}
+
+        for city in cities:
+            name = display_city(city)
+
+            for week, location_id in enumerate(
+                weekly_ids(city_ids[city], weeks),
+                start=1,
+            ):
+                location_names[location_id] = f"{name} - Week {week}"
+
+            for requirement in vanilla_locations.get(city, []):
+                location_id = int(requirement["location"])
+                score = int(requirement["score"])
+
+                location_names[location_id] = f"{name} - {score:,} Trips"
+
         all_locations = confirmed_checks | missing_locations
 
         reward_counts = Counter()
         unlocked_cities = set(starts)
 
         def update_tracker():
-            log(progress_line(slot, goals, unlocked_cities, reward_counts, confirmed_checks, all_locations))
+            log(
+                progress_line(
+                    slot, goals, unlocked_cities, reward_counts, confirmed_checks, all_locations
+                )
+            )
 
         # Prevent switching seeds during reconnect
         key = (seed, packet["team"], packet["slot"])
@@ -304,7 +408,7 @@ async def session(args):
 
         try:
             notified_count = int(notification_path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, ValueError):
+        except (OSError, ValueError):
             notified_count = None
         delivered_fillers = set()
         pending_fillers = {}
@@ -332,7 +436,6 @@ async def session(args):
 
                     pending_fillers[index] = item_id
 
-
             async def deliver_filler(city):
                 """Offer one outstanding filler item per score update."""
 
@@ -344,10 +447,7 @@ async def session(args):
 
                 item, quantity = FILLER_ITEMS[item_id]
 
-                await send_mod(
-                    f"FILLER {goals.path.stem} {index} "
-                    f"{city} {item} {quantity}"
-                )
+                await send_mod(f"FILLER {goals.path.stem} {index} {city} {item} {quantity}")
 
             # Synchronize weekly rewards
             async def sync_rewards(counts):
@@ -381,6 +481,7 @@ async def session(args):
                     return
                 await send("StatusUpdate", status=30)
                 goals.victory_sent = True
+                notify("All required cities completed!", "VICTORY")
                 log("GOAL COMPLETE! " + goals.get_summary())
 
             # Send location checks
@@ -415,15 +516,24 @@ async def session(args):
                 nonlocal notified_count
                 async for packet in stream:
                     command = packet["cmd"]
+                    if command in ("PrintJSON", "DataPackage"):
+                        await notices.handle(packet, send)
+                        continue
                     if command == "InvalidPacket":
                         raise ValueError(str(packet))
                     if command == "ConnectionRefused":
                         raise ValueError(str(packet["errors"]))
                     if command == "RoomUpdate":
-                        confirmed = packet.get("checked_locations", [])
+                        notices.rename(packet)
+                        confirmed = set(packet.get("checked_locations", []))
+                        new_checks = confirmed - confirmed_checks
                         missing_locations.difference_update(confirmed)
-                        if confirmed:
-                            confirmed_checks.update(confirmed)
+                        confirmed_checks.update(confirmed)
+                        for location_id in sorted(new_checks):
+                            description = location_names.get(location_id)
+                            if description:
+                                notify(description, "CHECK")
+                        if new_checks:
                             update_tracker()
                         continue
                     if command != "ReceivedItems":
@@ -433,38 +543,37 @@ async def session(args):
                         await send("Sync")
                         continue
                     apply_batch(history, packet, index)
-                    
-                    # Existing inventory on the first connection
-                    # should not flood the notification queue.
+                    # Ignore historical inventory on the first connection.
+                    previous_count = notified_count
                     if notified_count is None:
                         notified_count = len(history)
-
-                    # Only announce newly received items.
                     elif len(history) > notified_count:
-                        for item_id in history[notified_count:]:
+                        for offset, raw_item in enumerate(packet["items"]):
+                            absolute_index = index + offset
+                            if absolute_index < notified_count:
+                                continue
+                            if isinstance(raw_item, dict):
+                                item_id = raw_item["item"]
+                                sender_id = raw_item["player"]
+                            else:
+                                item_id = raw_item[0]
+                                sender_id = raw_item[2]
+                            sender = None if sender_id == notices.me else notices.player(sender_id)
                             notify_item(
                                 item_id,
+                                sender,
                                 city_items,
                                 weekly_items,
                             )
-
                         notified_count = len(history)
 
-                    # Save notification progress.
-                    try:
-                        temporary = notification_path.with_suffix(
-                            ".notifications.tmp"
-                        )
-
-                        temporary.write_text(
-                            str(notified_count),
-                            encoding="utf-8",
-                        )
-
-                        temporary.replace(notification_path)
-
-                    except OSError as error:
-                        log(f"Notification save failed: {error}")
+                    if notified_count != previous_count:
+                        try:
+                            temporary = notification_path.with_suffix(".notifications.tmp")
+                            temporary.write_text(str(notified_count), encoding="utf-8")
+                            temporary.replace(notification_path)
+                        except OSError as error:
+                            log(f"Notification save failed: {error}")
 
                     update_fillers()
 
@@ -524,11 +633,13 @@ async def session(args):
                         await check_vanilla_locations(city, value)
                         completed = goals.update_score(city, mode, value)
                         if completed:
-                            log(
-                                f"Completed {city} | "
-                                f"{value} trips | "
-                                f"{goals.get_summary()}"
+                            city_name = display_city(city)
+                            notify(
+                                f"{city_name} - {value:,} Trips "
+                                f"({goals.get_progress()}/{goals.required})",
+                                "COMPLETE",
                             )
+                            log(f"Completed {city} | {value} trips | {goals.get_summary()}")
                             update_tracker()
                             await check_victory()
 
@@ -555,8 +666,6 @@ async def session(args):
 
 
 # Read native menu connection information
-
-
 def read_connection_info():
     if "--resolve" in sys.argv:
         return [
@@ -577,8 +686,6 @@ def read_connection_info():
 
 
 # Application startup
-
-
 async def start():
     host, port, slot, password = read_connection_info()
     host = host.strip()
@@ -592,7 +699,7 @@ async def start():
         and url.startswith("ws://")
         and host.lower() not in ("localhost", "127.0.0.1", "::1", "[::1]")
     ):
-        raise ValueError("Use wss:// for password-protected " "remote servers.")
+        raise ValueError("Use wss:// for password-protected remote servers.")
     args = SimpleNamespace(
         server=url, slot=slot, password=password or None, uuid=str(uuid.uuid4()), key=None
     )

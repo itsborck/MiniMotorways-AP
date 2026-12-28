@@ -8,23 +8,24 @@ namespace APMenu
     {
         private static ItemNotifications instance;
 
-        private static readonly Queue<string> notifications =
-            new Queue<string>();
+        private static readonly Queue<string> notifications = new();
 
-        private static readonly object gate = new object();
+        private static readonly object gate = new();
 
         private CanvasGroup group;
         private RectTransform panel;
 
         private Text title;
         private Text message;
+        private Image accentImage;
 
+        private static bool clearRequested;
         private bool displaying;
         private float elapsed;
 
-        private const float FadeIn = 0.25f;
-        private const float DisplayTime = 4f;
-        private const float FadeOut = 0.5f;
+        private const float FadeIn = 0.2f;
+        private const float DisplayTime = 2.5f;
+        private const float FadeOut = 0.3f;
 
         private const float Width = 470f;
         private const float Height = 76f;
@@ -34,11 +35,8 @@ namespace APMenu
             if (instance != null)
                 return;
 
-            var root = new GameObject(
-                "Archipelago Notifications",
-                typeof(RectTransform),
-                typeof(Canvas)
-            );
+            var root =
+                new GameObject("Archipelago Notifications", typeof(RectTransform), typeof(Canvas));
 
             DontDestroyOnLoad(root);
 
@@ -49,11 +47,9 @@ namespace APMenu
 
             var scaler = root.AddComponent<CanvasScaler>();
 
-            scaler.uiScaleMode =
-                CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
-            scaler.referenceResolution =
-                new Vector2(1280, 720);
+            scaler.referenceResolution = new Vector2(1280, 720);
 
             scaler.matchWidthOrHeight = 0.5f;
 
@@ -77,21 +73,16 @@ namespace APMenu
             lock (gate)
             {
                 notifications.Clear();
+                clearRequested = true;
             }
         }
 
         private void Build()
         {
-            Font font =
-                Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // Notification background
-            panel = CreateRect(
-                transform,
-                "Notification",
-                Width,
-                Height
-            );
+            panel = CreateRect(transform, "Notification", Width, Height);
 
             panel.anchorMin = new Vector2(0.5f, 0f);
             panel.anchorMax = new Vector2(0.5f, 0f);
@@ -101,9 +92,7 @@ namespace APMenu
 
             var background = panel.gameObject.AddComponent<Image>();
 
-            background.color = new Color(
-                0.10f, 0.15f, 0.18f, 0.96f
-            );
+            background.color = new Color(0.10f, 0.15f, 0.18f, 0.96f);
 
             background.raycastTarget = false;
 
@@ -114,45 +103,24 @@ namespace APMenu
             group.blocksRaycasts = false;
 
             // Green accent
-            var accent = CreateRect(
-                panel,
-                "Accent",
-                6f,
-                Height
-            );
+            var accent = CreateRect(panel, "Accent", 6f, Height);
 
-            accent.anchoredPosition =
-                new Vector2(-Width / 2f + 3f, 0f);
+            accent.anchoredPosition = new Vector2(-Width / 2f + 3f, 0f);
 
-            var accentImage =
-                accent.gameObject.AddComponent<Image>();
+            accentImage = accent.gameObject.AddComponent<Image>();
 
-            accentImage.color = new Color(
-                0.29f, 0.84f, 0.59f
-            );
+            accentImage.color = new Color(0.29f, 0.84f, 0.59f);
 
             accentImage.raycastTarget = false;
 
             // Notification title
-            title = CreateText(
-                panel,
-                font,
-                15,
-                15f,
-                new Color(0.45f, 0.92f, 0.70f)
-            );
+            title = CreateText(panel, font, 15, 15f, new Color(0.45f, 0.92f, 0.70f));
 
             title.text = "ARCHIPELAGO";
             title.fontStyle = FontStyle.Bold;
 
             // Notification message
-            message = CreateText(
-                panel,
-                font,
-                20,
-                -12f,
-                Color.white
-            );
+            message = CreateText(panel, font, 20, -12f, Color.white);
 
             message.resizeTextForBestFit = true;
             message.resizeTextMinSize = 13;
@@ -161,16 +129,9 @@ namespace APMenu
             panel.gameObject.SetActive(false);
         }
 
-        private RectTransform CreateRect(
-            Transform parent,
-            string name,
-            float width,
-            float height)
+        private RectTransform CreateRect(Transform parent, string name, float width, float height)
         {
-            var obj = new GameObject(
-                name,
-                typeof(RectTransform)
-            );
+            var obj = new GameObject(name, typeof(RectTransform));
 
             var rect = obj.GetComponent<RectTransform>();
 
@@ -186,19 +147,9 @@ namespace APMenu
             return rect;
         }
 
-        private Text CreateText(
-            Transform parent,
-            Font font,
-            int size,
-            float y,
-            Color color)
+        private Text CreateText(Transform parent, Font font, int size, float y, Color color)
         {
-            var rect = CreateRect(
-                parent,
-                "Text",
-                Width - 40f,
-                30f
-            );
+            var rect = CreateRect(parent, "Text", Width - 40f, 30f);
 
             rect.anchoredPosition = new Vector2(5f, y);
 
@@ -220,70 +171,65 @@ namespace APMenu
             elapsed = 0f;
             displaying = true;
 
-            message.text = text;
+            string category = "RECEIVED";
+            string content = text;
+
+            int separator = text.IndexOf('|');
+
+            if (separator >= 0)
+            {
+                category = text.Substring(0, separator);
+                content = text.Substring(separator + 1);
+            }
+
+            Color color;
+
+            switch (category)
+            {
+            case "RECEIVED":
+                title.text = "ITEM RECEIVED";
+                color = new Color(0.35f, 0.88f, 0.60f);
+                break;
+
+            case "SENT":
+                title.text = "ITEM SENT";
+                color = new Color(0.35f, 0.72f, 1.00f);
+                break;
+
+            case "CITY":
+                title.text = "CITY UNLOCKED";
+                color = new Color(0.77f, 0.55f, 1.00f);
+                break;
+
+            case "CHECK":
+                title.text = "LOCATION CHECKED";
+                color = new Color(1.00f, 0.84f, 0.38f);
+                break;
+
+            case "COMPLETE":
+                title.text = "CITY COMPLETED";
+                color = new Color(1.00f, 0.68f, 0.22f);
+                break;
+
+            case "VICTORY":
+                title.text = "GOAL COMPLETE";
+                color = new Color(1.00f, 0.85f, 0.25f);
+                break;
+
+            default:
+                title.text = "ARCHIPELAGO";
+                color = Color.white;
+                break;
+            }
+
+            title.color = color;
+            accentImage.color = color;
+
+            message.text = content;
 
             group.alpha = 0f;
 
             panel.gameObject.SetActive(true);
-        }
-
-        private void Update()
-        {
-            if (!displaying)
-            {
-                string next = null;
-
-                lock (gate)
-                {
-                    if (notifications.Count > 0)
-                        next = notifications.Dequeue();
-                }
-
-                if (next == null)
-                    return;
-
-                Show(next);
-            }
-
-            elapsed += Time.unscaledDeltaTime;
-
-            // Fade in
-            if (elapsed < FadeIn)
-            {
-                float progress = elapsed / FadeIn;
-
-                group.alpha = progress;
-
-                panel.anchoredPosition = new Vector2(
-                    0f,
-                    Mathf.Lerp(20f, 40f, progress)
-                );
-
-                return;
-            }
-
-            // Remain visible
-            if (elapsed < FadeIn + DisplayTime)
-            {
-                group.alpha = 1f;
-
-                panel.anchoredPosition =
-                    new Vector2(0f, 40f);
-
-                return;
-            }
-
-            // Fade out
-            float fadeProgress =
-                (elapsed - FadeIn - DisplayTime) / FadeOut;
-
-            group.alpha = 1f - Mathf.Clamp01(fadeProgress);
-
-            if (fadeProgress >= 1f)
-            {
-                displaying = false;
-                panel.gameObject.SetActive(false);
-            }
         }
     }
 }
