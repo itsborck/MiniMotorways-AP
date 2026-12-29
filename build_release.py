@@ -1,12 +1,11 @@
 import os
-import sys
 import shutil
 import subprocess
+import sys
 import tempfile
 import venv
-
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
 # Project paths
 
@@ -137,12 +136,13 @@ def test_python_client(client_directory):
 
     # empty slot
     # empty password
-    test_input = b"bG9jYWxob3N0\n" b"MzgyODE=\n" b"\n" b"\n"
+    test_input = b"bG9jYWxob3N0\nMzgyODE=\n\n\n"
     result = subprocess.run(
         [str(executable)],
         cwd=client_directory,
         input=test_input,
         capture_output=True,
+        check=False,
         timeout=30,
     )
     output = (result.stdout + result.stderr).decode("utf-8", errors="replace")

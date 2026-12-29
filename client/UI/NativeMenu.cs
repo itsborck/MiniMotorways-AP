@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-[assembly: MelonInfo(typeof(APMenu.Entry), "Archipelago Menu", "0.1.2", "itsborck")]
+[assembly: MelonInfo(typeof(APMenu.Entry), "Archipelago Menu", "0.2.0", "itsborck")]
 [assembly: MelonGame("Dinosaur Polo Club", "Mini Motorways")]
 
 namespace APMenu

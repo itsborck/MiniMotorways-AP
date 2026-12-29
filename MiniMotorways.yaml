@@ -96,8 +96,9 @@ Mini Motorways:
   # Weeks 1 and 2 without receiving any items.
   #
   # Cannot exceed weekly_checks.
+  # One starting reward leaves room for traps in this preset.
 
-  starting_weekly_rewards: 0
+  starting_weekly_rewards: 1
 
 
   # ==================================================
@@ -143,9 +144,30 @@ Mini Motorways:
 
   # Share deaths with other DeathLink-enabled players.
   #
-  # Losing a city will send a DeathLink.
+  # Losing an incomplete city sends a DeathLink.
   # Receiving a DeathLink will end your current run.
   #
   # Disabled by default.
 
   death_link: false
+
+  # ==================================================
+  # Traps
+  # ==================================================
+
+  # Traps replace eligible filler items only.
+  # Set to false to disable both traps.
+  traps: true
+
+  # Percentage of filler slots replaced by traps (0 to 100).
+  # With this preset, 15% of 28 filler slots gives 4 traps.
+  trap_percentage: 15
+
+  # Relative weights for each random draw (0 to 100).
+  # Set one weight to 0 to disable that trap.
+  # Keep at least one weight above 0 when traps are enabled.
+  trap_weights:
+    # Remove up to 5 unused road tiles.
+    road_shortage: 60
+    # Remove one random unused upgrade.
+    budget_cuts: 40

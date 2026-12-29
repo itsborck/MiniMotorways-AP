@@ -16,23 +16,16 @@ playing alongside other Archipelago players.
 - Randomized starting cities and city unlocks
 - Progressive weekly rewards for each city
 - Weekly and score-based location checks
-- Randomized consumable filler items
 - Configurable victory conditions
+- Consumable filler items
+- Configurable trap items
+- Optional DeathLink support
 - In-game connection menu
-- In-game progression tracker
-- Item notifications
-- Automatic reconnection and persistent progression
-- Saved-game restoration
-- Bundled Archipelago client
+- Progress tracker with personal records
+- Color-coded item notifications
+
 
 ## Compatibility
-
-| Platform | Status |
-| --- | --- |
-| Windows (Steam) | Supported |
-| Linux / Steam Deck | Untested |
-| macOS | Unsupported |
-| Mobile / Console | Unsupported |
 
 Currently, only **Classic (Normal) mode** is supported.
 
@@ -154,17 +147,54 @@ Queued resources are delivered as you complete trips.
 
 Consumed filler items are not restored when restarting a city.
 
+### Traps
+
+Optional traps introduce additional challenges throughout
+your multiworld.
+
+| Trap | Effect |
+| --- | --- |
+| Road Shortage | Removes up to 5 unused road tiles |
+| Budget Cuts | Removes one random unused upgrade |
+
+Traps replace eligible filler items and do not replace
+progression items.
+
+- Traps are disabled by default.
+- Trap frequency and individual weights are configurable.
+- Traps received outside gameplay are queued.
+- Traps only target unused inventory.
+- Trap notifications appear in red.
+
+If no eligible resources are available, the trap has no effect.
+
+### DeathLink
+
+DeathLink is an optional feature that connects your deaths
+with other participating Archipelago players.
+
+- Losing an incomplete city sends a DeathLink.
+- Receiving a DeathLink during active gameplay ends your run.
+- Losing a city after reaching its goal score does not send a DeathLink.
+- Replaying an already completed city does not send a DeathLink.
+- Incoming DeathLinks can still affect completed cities.
+
+DeathLink is disabled by default.
+
 ## Progress Tracker
 
-The in-game tracker displays:
+The in-game Archipelago menu displays:
 
 - Overall victory progress
 - Unlocked cities
 - Completed location checks
 - Required trip score
 - Individual city completion status
-- Weekly rewards and completed weeks
+- Personal best scores and highest completed weeks
+- Weekly rewards and completed weekly checks
 - Upcoming score checks
+
+Personal records are stored separately for each seed and slot.
 
 ## Item Notifications
 
@@ -191,7 +221,7 @@ To host online, upload the generated multiworld ZIP from the
 
 # Configuration
 
-Customize the included `MiniMotorways.yaml` before generation.
+Example `MiniMotorways.yaml`:
 
 ```yaml
 name: Player
@@ -206,29 +236,44 @@ Mini Motorways:
   starting_city_count: 1
 
   weekly_checks: 8
-  starting_weekly_rewards: 0
-
+  starting_weekly_rewards: 1
   vanilla_unlock_checks: true
 
   required_maps: 10
   normal_goal_score: 1000
+
+  death_link: false
+
+  traps: false
+  trap_percentage: 15
+
+  trap_weights:
+    road_shortage: 60
+    budget_cuts: 40
 ```
 
-| Option | Description | Values |
-| --- | --- | --- |
-| `city_count` | Cities included in the seed | 1–28 |
-| `starting_city` | Initial city | `any` or city identifier |
-| `starting_city_count` | Initially unlocked cities | 1–28 |
-| `weekly_checks` | Weekly checks per city | 1–20 |
-| `starting_weekly_rewards` | Initially unlocked weekly rewards | 0–20 |
-| `vanilla_unlock_checks` | Enable original score checks | true / false |
-| `required_maps` | Cities required for victory | 0–28 |
-| `normal_goal_score` | Trips required per city | 100–10,000 |
+### Available Options
 
-Setting `required_maps` to `0` requires completing every selected city.
+| Option | Description |
+| --- | --- |
+| `city_count` | Number of cities included in the seed |
+| `starting_city` | Specific or randomized starting city |
+| `starting_city_count` | Number of initially unlocked cities |
+| `weekly_checks` | Weekly locations per city |
+| `starting_weekly_rewards` | Initially unlocked weekly rewards |
+| `vanilla_unlock_checks` | Enable original score-based checks |
+| `required_maps` | Cities required for victory. Set to 0 for all |
+| `normal_goal_score` | Required trips per city |
+| `death_link` | Enable DeathLink |
+| `traps` | Enable trap items |
+| `trap_percentage` | Percentage of eligible filler items replaced by traps |
+| `trap_weights` | Relative likelihood of each trap |
 
-Starting and required cities cannot exceed `city_count`.
-Starting weekly rewards cannot exceed `weekly_checks`.
+Trap weights do not need to total 100. Set an individual weight
+to 0 to disable that trap.
+
+The number of available filler and trap items depends on your
+generation settings.
 
 ---
 
@@ -264,9 +309,23 @@ Complete another trip to process queued resources.
 Ensure the latest APWorld is installed and your YAML options
 are valid.
 
-### Logs
+### Debug Logging
 
-MelonLoader logs can be found at:
+Detailed debug logging is disabled by default.
+
+To generate a diagnostic report:
+
+1. Open the Archipelago menu.
+2. Select **Enable Debug**.
+3. Reproduce the issue.
+4. Return to the Archipelago menu.
+5. Select **Export Logs**.
+
+A timestamped diagnostic log will be saved to your Desktop.
+Debug logging automatically disables after a successful export.
+
+If the game fails to launch or closes unexpectedly, retrieve
+the standard MelonLoader log before launching the game again.
 
 ```text
 Mini Motorways/MelonLoader/Latest.log
@@ -276,14 +335,20 @@ Mini Motorways/MelonLoader/Latest.log
 
 # Roadmap
 
-- [ ] Expert mode support
-- [ ] City Challenge support
-- [ ] Trap items
-- [ ] DeathLink support
+- [x] City randomization
+- [x] Progressive weekly rewards
+- [x] Consumable filler items
+- [x] Progress tracker
+- [x] Item notifications
+- [x] DeathLink support
+- [x] Inventory traps
+- [x] Debug log exporting
+- [ ] Additional timed traps
 - [ ] Configurable filler distribution
-- [ ] Location notifications
+- [ ] Received item history
+- [ ] In-game progress tracker shortcut
 - [ ] Additional victory conditions
-- [ ] Linux and Steam Deck testing
+- [ ] Expert mode support
 
 ---
 

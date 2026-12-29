@@ -3,7 +3,7 @@ using MelonLoader;
 using MiniMotorwaysAP.Archipelago;
 using MiniMotorwaysAP.Patches;
 
-[assembly:MelonInfo(typeof(MiniMotorwaysAP.Main), "Mini Motorways Archipelago", "0.1.2", "itsborck")]
+[assembly:MelonInfo(typeof(MiniMotorwaysAP.Main), "Mini Motorways Archipelago", "0.2.0", "itsborck")]
 [assembly:MelonGame("Dinosaur Polo Club", "Mini Motorways")]
 
 namespace MiniMotorwaysAP
