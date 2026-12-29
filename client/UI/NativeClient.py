@@ -321,7 +321,7 @@ class DeathLink:
             "DEATH",
         )
 
-    async def local(self, parts, allowed):
+    async def local(self, parts, allowed, completed):
         if not self.enabled:
             return
 
@@ -360,6 +360,10 @@ class DeathLink:
 
         # Prevent received deaths from being sent back.
         if run_id in self.remote_deaths:
+            return
+
+        # Prevent deaths from completed cities.
+        if (city, "normal") in completed:
             return
 
         city_name = display_city(city)
@@ -798,7 +802,7 @@ async def session(args):
                     parts = message.split()
                     # DeathLink communication
                     if parts[0].startswith("DEATH_"):
-                        await death_link.local(parts, unlocked_cities)
+                        await death_link.local(parts, unlocked_cities, goals.completed)
                         continue
                     # Filler delivery confirmation
                     if len(parts) == 3 and parts[0] == "FILLER_OK":
