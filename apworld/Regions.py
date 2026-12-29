@@ -2,14 +2,7 @@ from BaseClasses import Region
 
 from .Cities import get_map_name
 from .Items import city_item_name
-from .Locations import (
-    MiniMotorwaysLocation,
-    weekly_location_name,
-    weekly_location_id,
-    vanilla_location_name,
-    vanilla_location_id,
-    VANILLA_REQUIREMENTS,
-)
+from .Locations import (VANILLA_REQUIREMENTS, MiniMotorwaysLocation, vanilla_location_id, vanilla_location_name, weekly_location_id, weekly_location_name)
 
 
 def create_regions(world):
@@ -38,9 +31,7 @@ def create_regions(world):
 
 def city_locations(world, city):
     for week in range(1, world.weekly_checks + 1):
-        yield weekly_location_name(city, "normal", week), weekly_location_id(
-            city, "normal", week
-        )
+        yield weekly_location_name(city, "normal", week), weekly_location_id(city, "normal", week)
     if world.options.vanilla_unlock_checks.value:
         for score in VANILLA_REQUIREMENTS.get(city, ()):
             yield vanilla_location_name(city, score), vanilla_location_id(city, score)

@@ -47,6 +47,7 @@ namespace MiniMotorwaysAP.Patches
 
         public static void OnEnter(object __instance)
         {
+            DeathLinkPatch.Reset();
             ResumePatch.Reset();
             IsPlaying = false;
             ActiveScoreModel = null;
@@ -76,6 +77,7 @@ namespace MiniMotorwaysAP.Patches
         {
             if (!ReferenceEquals(activeScreen, __instance))
                 return;
+            DeathLinkPatch.Reset();
             IsPlaying = false;
             ActiveScoreModel = null;
             activeScreen = null;

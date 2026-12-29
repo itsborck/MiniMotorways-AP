@@ -1,17 +1,11 @@
 from worlds.AutoWorld import World
 
 from .Cities import CITIES, CITY_IDS
-from .Items import MiniMotorwaysItem, item_table, city_item_name, weekly_item_name, FILLER_ITEMS
-from .Locations import (
-    location_table,
-    location_name_groups,
-    VANILLA_REQUIREMENTS,
-    vanilla_location_id,
-)
-
+from .Items import (FILLER_ITEMS, MiniMotorwaysItem, city_item_name, item_table, weekly_item_name)
+from .Locations import (VANILLA_REQUIREMENTS, location_name_groups, location_table, vanilla_location_id)
 from .Options import MotorwaysOptions
 from .Regions import create_regions
-from .Rules import set_rules, required_copies
+from .Rules import required_copies, set_rules
 
 # Only expose Normal mode items to Archipelago.
 
@@ -32,7 +26,11 @@ class MotorwaysWorld(World):
     options: MotorwaysOptions
     item_name_to_id = {name: item_table[name][0] for name in AVAILABLE_ITEMS}
     location_name_to_id = location_table
-    item_name_groups = {"City Unlocks": CITY_ITEMS, "Weekly Rewards": WEEKLY_ITEMS, "Filler Items": set(FILLER_ITEMS)}
+    item_name_groups = {
+        "City Unlocks": CITY_ITEMS,
+        "Weekly Rewards": WEEKLY_ITEMS,
+        "Filler Items": set(FILLER_ITEMS),
+    }
     location_name_groups = location_name_groups
 
     def generate_early(self):
@@ -46,9 +44,9 @@ class MotorwaysWorld(World):
 
         # Validate options
         if starting_count > city_count:
-            raise ValueError("Starting city count cannot exceed " "the selected city count.")
+            raise ValueError("Starting city count cannot exceed the selected city count.")
         if starting_rewards > self.weekly_checks:
-            raise ValueError("Starting weekly rewards cannot " "exceed weekly checks.")
+            raise ValueError("Starting weekly rewards cannot exceed weekly checks.")
 
         # Select starting city
         starting_choice = options.starting_city.value
@@ -59,9 +57,7 @@ class MotorwaysWorld(World):
 
         # Select remaining cities
         remaining_cities = [city for city in all_cities if city != first_city]
-        self.selected_cities = [first_city] + self.random.sample(
-            remaining_cities, city_count - 1
-        )
+        self.selected_cities = [first_city] + self.random.sample(remaining_cities, city_count - 1)
         self.starting_cities = self.selected_cities[:starting_count]
 
         # Victory requirements
@@ -108,18 +104,21 @@ class MotorwaysWorld(World):
         # Calculate available locations
         location_count = len(self.multiworld.get_unfilled_locations(self.player))
         if len(pool) > location_count:
-            raise ValueError(
-                f"Mini Motorways has "
-                f"{len(pool)} items but only "
-                f"{location_count} locations."
-            )
+            raise ValueError(f"Mini Motorways has {len(pool)} items but only {location_count} locations.")
 
-        # Add final weekly rewards where space permits.
+        # Reserve half of the optional item space for fillers.
         remaining = location_count - len(pool)
         if starting_rewards < self.weekly_checks:
-            extra_rewards = [weekly_item_name(city, "normal") for city in self.selected_cities]
+            extra_rewards = [
+                weekly_item_name(city, "normal")
+                for city in self.selected_cities
+            ]
             self.random.shuffle(extra_rewards)
-            pool.extend(extra_rewards[:remaining])
+            optional_reward_count = min(
+                len(extra_rewards),
+                remaining // 2,
+            )
+            pool.extend(extra_rewards[:optional_reward_count])
 
         # Fill unused locations
         while len(pool) < location_count:
@@ -145,6 +144,7 @@ class MotorwaysWorld(World):
                 ]
         return {
             "progression_version": 1,
+            "death_link": bool(options.death_link.value),
             "cities": self.selected_cities,
             "city_ids": {city: CITY_IDS[city] for city in self.selected_cities},
             "starting_cities": self.starting_cities,

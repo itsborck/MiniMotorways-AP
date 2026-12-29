@@ -3,9 +3,8 @@ using MelonLoader;
 using MiniMotorwaysAP.Archipelago;
 using MiniMotorwaysAP.Patches;
 
-[assembly: MelonInfo(typeof(MiniMotorwaysAP.Main), "Mini Motorways Archipelago", "0.1.1", "itsborck")]
-
-[assembly: MelonGame("Dinosaur Polo Club", "Mini Motorways")]
+[assembly:MelonInfo(typeof(MiniMotorwaysAP.Main), "Mini Motorways Archipelago", "0.1.2", "itsborck")]
+[assembly:MelonGame("Dinosaur Polo Club", "Mini Motorways")]
 
 namespace MiniMotorwaysAP
 {
@@ -37,6 +36,7 @@ namespace MiniMotorwaysAP
             ChallengePatch.Apply(HarmonyInstance);
             ResumePatch.Apply(HarmonyInstance);
             WeeklyProgressionPatch.Apply(HarmonyInstance);
+            DeathLinkPatch.Apply(HarmonyInstance);
         }
 
         public override void OnDeinitializeMelon()

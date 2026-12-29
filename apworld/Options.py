@@ -1,18 +1,14 @@
 from dataclasses import dataclass
 
-from Options import Choice, Range, DefaultOnToggle, PerGameCommonOptions
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 
 class CityCount(Range):
     """Number of cities included in the randomizer."""
-
     display_name = "City Count"
-
     range_start = 1
     range_end = 28
-
     default = 28
-
 
 class StartingCity(Choice):
     """
@@ -138,22 +134,25 @@ class NormalGoalScore(Range):
 
     default = 1000
 
+class DeathLinkEnabled(Toggle):
+    """
+    When enabled, losing a city sends a DeathLink
+    to other participating players.
+
+    Receiving a DeathLink ends your current run.
+    """
+
+    display_name = "DeathLink"
+    default = 0
 
 @dataclass
 class MotorwaysOptions(PerGameCommonOptions):
-
     city_count: CityCount
-
     starting_city: StartingCity
-
     starting_city_count: StartingCityCount
-
     weekly_checks: WeeklyChecks
-
     starting_weekly_rewards: StartingWeeklyRewards
-
     vanilla_unlock_checks: VanillaUnlockChecks
-
     required_maps: RequiredMaps
-
     normal_goal_score: NormalGoalScore
+    death_link: DeathLinkEnabled

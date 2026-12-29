@@ -8,7 +8,6 @@ namespace MiniMotorwaysAP.Patches
 {
     public static class GameTickPatch
     {
-
         public static void Apply(HarmonyLib.Harmony harmony)
         {
             Type screenType = GameAssembly.GetTypeByName("Motorways.Views.GameUIScreen");
@@ -19,8 +18,7 @@ namespace MiniMotorwaysAP.Patches
                 return;
             }
             MethodInfo tickMethod = null;
-            BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
-                                 BindingFlags.DeclaredOnly;
+            BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
             foreach (MethodInfo method in screenType.GetMethods(flags))
             {
@@ -28,7 +26,6 @@ namespace MiniMotorwaysAP.Patches
                     continue;
 
                 ParameterInfo[] parameters = method.GetParameters();
-                MelonLogger.Msg($"[AP DEBUG] Found Tick: {method}");
 
                 if (parameters.Length == 2 && parameters[0].ParameterType.Name == "TimeInterval" &&
                     parameters[1].ParameterType == typeof(float) &&
@@ -50,8 +47,7 @@ namespace MiniMotorwaysAP.Patches
             }
             MelonLogger.Msg($"[AP] Patching: {tickMethod}");
 
-            harmony.Patch(tickMethod,
-                          postfix: new HarmonyMethod(typeof(GameTickPatch), nameof(OnGameTick)));
+            harmony.Patch(tickMethod, postfix: new HarmonyMethod(typeof(GameTickPatch), nameof(OnGameTick)));
             MelonLogger.Msg("[AP] GameUIScreen.Tick patched!");
         }
 
@@ -62,6 +58,7 @@ namespace MiniMotorwaysAP.Patches
 
             try
             {
+                DeathLinkPatch.Tick();
                 LocalServer.Update();
             }
             catch (Exception ex)

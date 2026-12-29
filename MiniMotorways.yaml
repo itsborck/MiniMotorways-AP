@@ -136,3 +136,16 @@ Mini Motorways:
   # Maximum: 10000
 
   normal_goal_score: 1000
+
+  # ==================================================
+  # DeathLink
+  # ==================================================
+
+  # Share deaths with other DeathLink-enabled players.
+  #
+  # Losing a city will send a DeathLink.
+  # Receiving a DeathLink will end your current run.
+  #
+  # Disabled by default.
+
+  death_link: false

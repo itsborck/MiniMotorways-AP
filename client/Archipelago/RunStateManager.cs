@@ -28,9 +28,7 @@ namespace MiniMotorwaysAP.Archipelago
                 return null;
             }
 
-            string directory =
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                             "MiniMotorwaysAP");
+            string directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniMotorwaysAP");
             directory = Path.Combine(directory, "RunStates");
             directory = Path.Combine(directory, sessionId);
 
@@ -49,7 +47,7 @@ namespace MiniMotorwaysAP.Archipelago
                     if (path == null)
                         return;
 
-                    string[] data = { city, week.ToString(), skipped.ToString(), claimed.ToString() };
+                    string[] data = [city, week.ToString(), skipped.ToString(), claimed.ToString()];
                     string temporary = path + ".tmp";
 
                     File.WriteAllLines(temporary, data);
@@ -72,8 +70,7 @@ namespace MiniMotorwaysAP.Archipelago
             }
         }
 
-        public static bool TryLoad(string instanceId, string city, out int week, out int skipped,
-                                   out int claimed)
+        public static bool TryLoad(string instanceId, string city, out int week, out int skipped, out int claimed)
         {
             week = 0;
             skipped = 0;

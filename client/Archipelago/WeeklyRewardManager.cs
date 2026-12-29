@@ -6,9 +6,9 @@ namespace MiniMotorwaysAP.Archipelago
 {
     public static class WeeklyRewardManager
     {
-        private static readonly object sync = new object();
+        private static readonly object sync = new();
 
-        private static Dictionary<string, int> rewards = new Dictionary<string, int>();
+        private static Dictionary<string, int> rewards = [];
 
         private static Dictionary<string, int> pending;
 
@@ -29,7 +29,7 @@ namespace MiniMotorwaysAP.Archipelago
         {
             lock (sync)
             {
-                pending = new Dictionary<string, int>();
+                pending = [];
                 pendingStartingRewards = Math.Max(0, starting);
                 pendingSessionId = id;
             }

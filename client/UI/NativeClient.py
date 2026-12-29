@@ -3,8 +3,10 @@ import base64
 import getpass
 import ipaddress
 import json
+import math
 import re
 import sys
+import time
 import uuid
 from collections import Counter
 from types import SimpleNamespace
@@ -217,19 +219,201 @@ class Notices:
                 games=[game],
             )
 
+class DeathLink:
+    def __init__(self, slot, source, send):
+        self.enabled = bool(slot.get("death_link", False))
+
+        self.source = source
+        self.send = send
+
+        self.run = None
+        self.last_heartbeat = 0
+
+        self.received = {}
+        self.remote_deaths = set()
+        self.sent_deaths = set()
+
+    def playing(self):
+        return (
+            self.run is not None
+            and time.monotonic() - self.last_heartbeat < 3
+        )
+
+    async def initialize(self):
+        if not self.enabled:
+            log("[AP DEATHLINK] Disabled")
+            return
+
+        await self.send(
+            "ConnectUpdate",
+            tags=["AP", "DeathLink"],
+        )
+
+        log("[AP DEATHLINK] Enabled")
+
+    async def receive(self, packet, send_mod):
+        if not self.enabled:
+            return
+
+        tags = packet.get("tags", [])
+
+        if not isinstance(tags, list):
+            return
+
+        if "DeathLink" not in tags:
+            return
+
+        data = packet.get("data")
+
+        if not isinstance(data, dict):
+            return
+
+        source = data.get("source")
+        timestamp = data.get("time")
+
+        if not isinstance(source, str):
+            return
+
+        if not source.strip():
+            return
+
+        # Ignore our own DeathLink.
+        if source == self.source:
+            return
+
+        if type(timestamp) not in (int, float):
+            return
+
+        if not 0 < timestamp < math.inf:
+            return
+
+        # Prevent duplicate packets.
+        key = (source, timestamp)
+
+        if key in self.received:
+            return
+
+        self.received[key] = True
+
+        if len(self.received) > 512:
+            self.received.pop(next(iter(self.received)))
+
+        # Ignore deaths outside active gameplay.
+        if not self.playing():
+            log("[AP DEATHLINK] Ignored outside gameplay")
+            return
+
+        if self.run in self.remote_deaths:
+            return
+
+        self.remote_deaths.add(self.run)
+
+        log(
+            f"[AP DEATHLINK] Received from {source}"
+        )
+
+        await send_mod(
+            f"APDEATH {self.run}"
+        )
+
+        notify(
+            f"Death received from {source[:35]}",
+            "DEATH",
+        )
+
+    async def local(self, parts, allowed):
+        if not self.enabled:
+            return
+
+        command = parts[0]
+
+        # Gameplay ended.
+        if command == "DEATH_END":
+            if len(parts) == 2 and parts[1] == self.run:
+                self.run = None
+
+            return
+
+        if len(parts) != 3:
+            return
+
+        run_id = parts[1]
+        city = parts[2]
+
+        if city not in allowed:
+            return
+
+        # Active gameplay heartbeat.
+        if command == "DEATH_RUN":
+            self.run = run_id
+            self.last_heartbeat = time.monotonic()
+            return
+
+        if command != "DEATH_LOSS":
+            return
+
+        # Prevent duplicate deaths.
+        if run_id in self.sent_deaths:
+            return
+
+        self.sent_deaths.add(run_id)
+
+        # Prevent received deaths from being sent back.
+        if run_id in self.remote_deaths:
+            return
+
+        city_name = display_city(city)
+
+        cause = (
+            f"{self.source} couldn't handle "
+            f"the traffic in {city_name}."
+        )
+
+        await self.send(
+            "Bounce",
+            tags=["DeathLink"],
+            data={
+                "time": time.time(),
+                "source": self.source,
+                "cause": cause,
+            },
+        )
+
+        log(
+            f"[AP DEATHLINK] Sent death from {city_name}"
+        )
+
+        notify(
+            f"Death sent from {city_name}",
+            "DEATH",
+        )
+
 def inventory(history, starts, city_items, weekly_items):
     allowed = list(starts)
     counts = Counter()
     for item_id in history:
+        # Consumables and legacy filler.
         if item_id == FILLER_ITEM_ID or item_id in FILLER_ITEMS:
             continue
+        # Selected city unlocks.
         if item_id in city_items:
             city = city_items[item_id]
             if city not in allowed:
                 allowed.append(city)
+        # Selected weekly rewards.
         elif item_id in weekly_items:
             city = weekly_items[item_id]
             counts[city] += 1
+        # Valid city unlock outside this seed.
+        elif 0 <= item_id - CITY_ITEM_BASE < 28:
+            continue
+        # Valid Normal mode weekly reward outside this seed.
+        elif item_id in range(
+            WEEKLY_ITEM_BASE,
+            WEEKLY_ITEM_BASE + 280,
+            10,
+        ):
+            continue
         else:
             raise ValueError(f"Unknown item ID {item_id}")
     return allowed, counts
@@ -389,6 +573,8 @@ async def session(args):
 
         # Initialize victory tracking
         goals = GoalManager(slot, seed, packet["team"], packet["slot"])
+        death_link = DeathLink(slot, args.slot, send)
+        await death_link.initialize()
 
         # Item lookup tables
         city_items = {}
@@ -516,6 +702,9 @@ async def session(args):
                 nonlocal notified_count
                 async for packet in stream:
                     command = packet["cmd"]
+                    if command == "Bounced":
+                        await death_link.receive(packet, send_mod)
+                        continue
                     if command in ("PrintJSON", "DataPackage"):
                         await notices.handle(packet, send)
                         continue
@@ -589,6 +778,10 @@ async def session(args):
                     if not message:
                         continue
                     parts = message.split()
+                    # DeathLink communication
+                    if parts[0].startswith("DEATH_"):
+                        await death_link.local(parts, unlocked_cities)
+                        continue
                     # Filler delivery confirmation
                     if len(parts) == 3 and parts[0] == "FILLER_OK":
                         if parts[1] != goals.path.stem:

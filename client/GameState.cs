@@ -17,36 +17,26 @@ namespace MiniMotorwaysAP
             {
                 int index = ChallengePatch.ChallengeIndex;
 
-                switch (index)
+                return index switch
                 {
-                case 0:
-                    return "challenge_1";
+                    0 => "challenge_1",
+                    1 => "challenge_2",
+                    2 => "challenge_3",
+                    _ => null,
+                };
 
-                case 1:
-                    return "challenge_2";
-
-                case 2:
-                    return "challenge_3";
-
-                default:
-                    return null;
-                }
             }
 
             if (ChallengePatch.ChallengeType != "None")
                 return null;
 
-            switch (CurrentMode)
+            return CurrentMode switch
             {
-            case "Normal":
-                return "normal";
+                "Normal" => "normal",
+                "Expert" => "expert",
+                _ => null,
+            };
 
-            case "Expert":
-                return "expert";
-
-            default:
-                return null;
-            }
         }
 
         public static void StartRun(string city, string mode)

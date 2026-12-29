@@ -15,36 +15,37 @@ namespace APMenu
 {
     public class Entry : MelonMod
     {
-        internal static string Dir =
-            Path.Combine(Path.GetDirectoryName(Application.dataPath), "UserData/APMenu");
-        static object current;
-        static GameObject root;
-        static string exact;
-        static bool failed;
+        internal static string Dir = Path.Combine(Path.GetDirectoryName(UnityEngine.Application.dataPath), "UserData/APMenu");
+        private static object current;
+        private static GameObject root;
+        private static string exact;
+        private static bool failed;
 
         public override void OnInitializeMelon()
         {
             string config = Path.Combine(Dir, "screen.txt");
             if (File.Exists(config))
-            {
                 exact = File.ReadAllText(config).Trim();
-            }
 
 
             var seen = new HashSet<MethodInfo>();
-            foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+
+            var enterPatch = new HarmonyMethod(((Action<object>)Enter).Method);
+            var leavePatch = new HarmonyMethod(((Action<object>)Leave).Method);
+
+            int installed = 0;
+
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
-                if (a.GetName().Name != "App")
-                {
+                if (assembly.GetName().Name != "App")
                     continue;
-                }
 
 
-                CityLocks.Install(HarmonyInstance, a);
+                CityLocks.Install(HarmonyInstance, assembly);
                 Type[] types;
                 try
                 {
-                    types = a.GetTypes();
+                    types = assembly.GetTypes();
                 }
                 catch (ReflectionTypeLoadException e)
                 {
@@ -69,16 +70,69 @@ namespace APMenu
                             }
 
 
-                            HarmonyInstance.Patch( method, postfix: new HarmonyMethod(typeof(Entry), name == "OnTransitionedIn" ? "Enter" : "Leave"));
+                            HarmonyMethod patch = name == "OnTransitionedIn" ? enterPatch : leavePatch;
+                            HarmonyInstance.Patch(method, prefix: patch);
+                            installed++;
                         }
                         catch (Exception ex)
                         {
-                            MelonLogger.Warning("[AP MENU] " + t.Name + " " + ex.Message);
+                            MelonLogger.Warning("[AP MENU] Failed to patch " + $"{t.Name}.{name}: {ex.Message}");
                         }
                     }
                 }
             }
-            MelonLogger.Msg("[AP MENU] Transition hooks: " + seen.Count);
+            MelonLogger.Msg($"[AP MENU] Transition hooks installed: {installed}");
+            if (installed == 0)
+            {
+                MelonLogger.Error("[AP MENU] No transition hooks installed!");
+            }
+        }
+
+        public static void Enter(object __instance)
+        {
+            if (__instance == null)
+                return;
+            if (ReferenceEquals(current, __instance))
+                return;
+            
+            Type type = __instance.GetType();
+
+            MelonLogger.Msg($"[AP MENU] Screen: {type.FullName}");
+
+            current = __instance;
+            string name = type.Name.ToLowerInvariant();
+
+            bool isMenu = string.IsNullOrEmpty(exact) ? name.Contains("mainmenu") || name == "mainscreen" || name == "motorwaysmainscreen" || name == "menuscreen" || name == "titlescreen" || name == "homescreen" || name == "startscreen" || name == "motorwaystitlescreen" || name == "motorwaysmenuscreen" : type.FullName == exact;
+
+            if (!isMenu || failed)
+            {
+                Hide();
+                return;
+            }
+            try
+            {
+                if (root == null)
+                {
+                    root = Menu.Build();
+                    ItemNotifications.Initialize();
+                    MelonLogger.Msg("[AP MENU] Interface initialized.");
+                }
+                root.SetActive(true);
+            }
+            catch (Exception ex)
+            {
+                failed = true;
+                MelonLogger.Error("[AP MENU] Interface error: " + ex);
+            }
+        }
+
+        public static void Leave(object __instance)
+        {
+            if (ReferenceEquals(current, __instance))
+            {
+                current = null;
+                Hide();
+            }
         }
 
         static void Hide()
@@ -275,6 +329,30 @@ namespace APMenu
             finally
             {
                 inputs[3].text = "";
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (panel != null && inputs[3] != null)
+            Show(false);
+        }
+
+        void Update()
+        {
+            if (Bridge.child != null && Bridge.child.HasExited)
+            {
+                CityLocks.End(Bridge.child);
+                Bridge.child.Dispose();
+                Bridge.child = null;
+            }
+            if (panel != null && panel.activeSelf)
+            {
+                action.text = Bridge.child == null ? "Connect" : "Disconnect";
+                if (!RefreshProgress(CityLocks.Progress))
+                {
+                    status.text = CityLocks.summary + "\n" + Bridge.message;
+                }
             }
         }
     }

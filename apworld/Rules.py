@@ -2,7 +2,7 @@ from worlds.generic.Rules import set_rule
 
 from .Cities import get_map_name
 from .Items import weekly_item_name
-from .Locations import VANILLA_REQUIREMENTS, weekly_location_name, vanilla_location_name
+from .Locations import VANILLA_REQUIREMENTS, vanilla_location_name, weekly_location_name
 
 # Estimated weekly rewards needed to reach
 # each vanilla score requirement.
@@ -24,12 +24,8 @@ def set_rules(world):
             count = required_copies(world, threshold)
             if count:
                 location = world.multiworld.get_location(name, player)
-                set_rule(
-                    location, lambda state, item=reward, n=count: state.has(item, player, n)
-                )
-    world.multiworld.completion_condition[player] = lambda state: can_complete_goal(
-        world, state
-    )
+                set_rule(location, lambda state, item=reward, n=count: state.has(item, player, n))
+    world.multiworld.completion_condition[player] = lambda state: can_complete_goal(world, state)
 
 
 def thresholds(world, city):
@@ -49,9 +45,8 @@ def can_complete_goal(world, state):
         if not state.can_reach(region, "Region", player):
             continue
         reward = weekly_item_name(city, "normal")
-        if required_rewards > 0:
-            if not state.has(reward, player, required_rewards):
-                continue
+        if required_rewards > 0 and not state.has(reward, player, required_rewards):
+            continue
         completed_cities += 1
         if completed_cities >= world.required_maps:
             return True

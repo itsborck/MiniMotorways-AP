@@ -42,19 +42,12 @@ namespace MiniMotorwaysAP.Archipelago
             packageTypeField = AccessTools.Field(packageType, "type");
             packageAmountField = AccessTools.Field(packageType, "amount");
             packageConcreteField = AccessTools.Field(packageType, "additionalConcrete");
-            applyPackage = AccessTools.Method(modelType, "ApplyUpgradePackage",
-                                              new Type[] { packageType, typeof(bool) });
+            applyPackage = AccessTools.Method(modelType, "ApplyUpgradePackage", [packageType, typeof(bool)]);
 
-            getAvailable =
-                AccessTools.Method(databaseType, "GetAvailableUpgradeCount", new Type[] { upgradeType });
-            getTotal =
-                AccessTools.Method(databaseType, "GetTotalUpgradeCount", new Type[] { upgradeType });
-            getUsed =
-                AccessTools.Method(databaseType, "GetUsedUpgradeCount", new Type[] { upgradeType });
-            initialized = upgradesField != null && packageTypeField != null &&
-                          packageAmountField != null && packageConcreteField != null &&
-                          applyPackage != null && getAvailable != null && getTotal != null &&
-                          getUsed != null;
+            getAvailable = AccessTools.Method(databaseType, "GetAvailableUpgradeCount", [upgradeType]);
+            getTotal = AccessTools.Method(databaseType, "GetTotalUpgradeCount", [upgradeType]);
+            getUsed = AccessTools.Method(databaseType, "GetUsedUpgradeCount", [upgradeType]);
+            initialized = upgradesField != null && packageTypeField != null && packageAmountField != null && packageConcreteField != null && applyPackage != null && getAvailable != null && getTotal != null && getUsed != null;
 
             if (initialized)
             {
@@ -68,8 +61,7 @@ namespace MiniMotorwaysAP.Archipelago
 
         public static bool GiveItem(string itemName, int quantity)
         {
-            if (!initialized || !GameplayPatch.IsPlaying || GameplayPatch.ActiveScoreModel == null ||
-                GameState.CurrentMode != "Normal" || quantity <= 0)
+            if (!initialized || !GameplayPatch.IsPlaying || GameplayPatch.ActiveScoreModel == null || GameState.CurrentMode != "Normal" || quantity <= 0)
             {
                 return false;
             }
@@ -85,7 +77,7 @@ namespace MiniMotorwaysAP.Archipelago
                 }
                 object item = Enum.Parse(upgradeType, itemName);
 
-                object[] arguments = new object[] { item };
+                object[] arguments = [item];
                 int availableBefore = (int)getAvailable.Invoke(database, arguments);
                 int totalBefore = (int)getTotal.Invoke(database, arguments);
                 int usedBefore = (int)getUsed.Invoke(database, arguments);
@@ -94,13 +86,11 @@ namespace MiniMotorwaysAP.Archipelago
                 object package = Activator.CreateInstance(packageType);
 
                 packageTypeField.SetValue(package, item);
-
                 packageAmountField.SetValue(package, quantity);
-
                 packageConcreteField.SetValue(package, 0);
 
                 // Apply as a free upgrade
-                applyPackage.Invoke(database, new object[] { package, true });
+                applyPackage.Invoke(database, [package, true]);
                 int availableAfter = (int)getAvailable.Invoke(database, arguments);
                 int totalAfter = (int)getTotal.Invoke(database, arguments);
                 int usedAfter = (int)getUsed.Invoke(database, arguments);

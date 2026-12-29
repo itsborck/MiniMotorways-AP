@@ -37,8 +37,10 @@ namespace MiniMotorwaysAP.Archipelago
 
                 listener.Start();
                 running = true;
-                serverThread = new Thread(ServerLoop);
-                serverThread.IsBackground = true;
+                serverThread = new Thread(ServerLoop)
+                {
+                    IsBackground = true
+                };
                 serverThread.Start();
                 MelonLogger.Msg($"[AP SERVER] Listening on 127.0.0.1:{Port}");
             }
@@ -72,10 +74,11 @@ namespace MiniMotorwaysAP.Archipelago
 
                     using (connection) using (NetworkStream stream = connection.GetStream())
                     {
-                        StreamWriter writer = new StreamWriter(stream, System.Text.Encoding.ASCII);
-
-                        writer.AutoFlush = true;
-                        writer.NewLine = "\n";
+                        StreamWriter writer = new StreamWriter(stream, System.Text.Encoding.ASCII)
+                        {
+                            AutoFlush = true,
+                            NewLine = "\n"
+                        };
 
                         writer.WriteLine("CONNECTED MiniMotorwaysAP 0.0.7");
 
@@ -194,14 +197,14 @@ namespace MiniMotorwaysAP.Archipelago
             }
             switch (command.ToUpperInvariant())
             {
-                case "PING":
-                    writer.WriteLine("PONG");
-                    return;
-                case "QUEUE":
-                    int pending;
-                    lock (sync) pending = incoming.Count;
-                    writer.WriteLine($"QUEUE Pending commands: {pending}");
-                    return;
+            case "PING":
+                writer.WriteLine("PONG");
+                return;
+            case "QUEUE":
+                int pending;
+                lock (sync) pending = incoming.Count;
+                writer.WriteLine($"QUEUE Pending commands: {pending}");
+                return;
             }
 
             // Unity operations must run on the gameplay thread.
@@ -240,7 +243,7 @@ namespace MiniMotorwaysAP.Archipelago
 
         private static void HandleWeeklyCommand(string command)
         {
-            string[] parts = command.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = command.Split([' '], StringSplitOptions.RemoveEmptyEntries);
 
             if (parts.Length == 0)
                 return;
@@ -249,36 +252,36 @@ namespace MiniMotorwaysAP.Archipelago
 
             switch (parts[0])
             {
-                case "WEEKLY_BEGIN":
+            case "WEEKLY_BEGIN":
 
-                    if (parts.Length != 3 || !int.TryParse(parts[1], out count) || count < 0 ||
-                        !System.Text.RegularExpressions.Regex.IsMatch(parts[2], @"^[a-zA-Z0-9_\-]+$"))
-                    {
-                        throw new IOException("Invalid weekly reward session.");
-                    }
+                if (parts.Length != 3 || !int.TryParse(parts[1], out count) || count < 0 ||
+                    !System.Text.RegularExpressions.Regex.IsMatch(parts[2], @"^[a-zA-Z0-9_\-]+$"))
+                {
+                    throw new IOException("Invalid weekly reward session.");
+                }
 
-                    WeeklyRewardManager.BeginSync(count, parts[2]);
-                    break;
+                WeeklyRewardManager.BeginSync(count, parts[2]);
+                break;
 
-                case "WEEKLY_SET":
+            case "WEEKLY_SET":
 
-                    if (parts.Length != 4 || !int.TryParse(parts[3], out count) || count < 0)
-                    {
-                        throw new IOException("Invalid weekly reward count.");
-                    }
+                if (parts.Length != 4 || !int.TryParse(parts[3], out count) || count < 0)
+                {
+                    throw new IOException("Invalid weekly reward count.");
+                }
 
-                    WeeklyRewardManager.SetRewards(parts[1], parts[2], count);
+                WeeklyRewardManager.SetRewards(parts[1], parts[2], count);
 
-                    break;
+                break;
 
-                case "WEEKLY_END":
+            case "WEEKLY_END":
 
-                    WeeklyRewardManager.EndSync();
-                    break;
+                WeeklyRewardManager.EndSync();
+                break;
 
-                default:
+            default:
 
-                    throw new IOException("Unknown weekly reward command.");
+                throw new IOException("Unknown weekly reward command.");
             }
         }
         private static void HandleFiller(string[] parts)
@@ -304,22 +307,22 @@ namespace MiniMotorwaysAP.Archipelago
 
             switch (item)
             {
-                case "Concrete":
-                    if (quantity != 5 && quantity != 10)
-                        return;
-                    break;
-
-                case "Motorway":
-                case "Bridge":
-                case "Roundabout":
-                case "TrafficLight":
-                case "Tunnel":
-                    if (quantity != 1)
-                        return;
-                    break;
-
-                default:
+            case "Concrete":
+                if (quantity != 5 && quantity != 10)
                     return;
+                break;
+
+            case "Motorway":
+            case "Bridge":
+            case "Roundabout":
+            case "TrafficLight":
+            case "Tunnel":
+                if (quantity != 1)
+                    return;
+                break;
+
+            default:
+                return;
             }
 
             if (!GameplayPatch.IsPlaying)
@@ -334,20 +337,15 @@ namespace MiniMotorwaysAP.Archipelago
             if (GameplayPatch.ActiveScoreModel == null)
                 return;
 
-            string directory = Path.Combine(
-                    Environment.GetEnvironmentVariable("USERPROFILE"),
-                ".mini-motorways-ap"
-            );
+            string directory =
+                Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE"), ".mini-motorways-ap");
 
             directory = Path.Combine(directory, "fillers");
             directory = Path.Combine(directory, seed);
 
             Directory.CreateDirectory(directory);
 
-            string receipt = Path.Combine(
-                directory,
-                index.ToString() + ".txt"
-            );
+            string receipt = Path.Combine(directory, index.ToString() + ".txt");
 
             // Already delivered during this seed.
             if (File.Exists(receipt))
@@ -360,103 +358,99 @@ namespace MiniMotorwaysAP.Archipelago
 
             if (!success)
             {
-                MelonLogger.Warning(
-                    $"[AP FILLER] Could not verify {item} x{quantity}"
-                );
+                MelonLogger.Warning($"[AP FILLER] Could not verify {item} x{quantity}");
 
                 return;
             }
 
             try
             {
-                File.WriteAllText(
-                    receipt,
-                    $"{city} {item} {quantity}"
-                );
+                File.WriteAllText(receipt, $"{city} {item} {quantity}");
             }
             catch (Exception ex)
             {
-                MelonLogger.Error(
-                    $"[AP FILLER] Failed to save receipt: {ex.Message}"
-                );
+                MelonLogger.Error($"[AP FILLER] Failed to save receipt: {ex.Message}");
             }
 
-            MelonLogger.Msg(
-                $"[AP FILLER] Received {item} x{quantity} | " +
-                $"{city} | Index: {index}"
-            );
+            MelonLogger.Msg($"[AP FILLER] Received {item} x{quantity} | " + $"{city} | Index: {index}");
 
             Send($"FILLER_OK {seed} {index}");
         }
         private static void ProcessCommand(string command)
         {
-
-            string[] parts = command.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = command.Split([' '], StringSplitOptions.RemoveEmptyEntries);
 
             if (parts.Length == 0)
                 return;
 
             switch (parts[0].ToUpperInvariant())
             {
-                case "PING":
-                    Send("PONG");
-                    break;
+            case "PING":
+                Send("PONG");
+                break;
 
-                case "STATUS":
-                    Send($"STATUS {GameState.CurrentCity} " + $"{GameState.CurrentMode} " +
-                         $"{GameState.CurrentScore} " + $"{GameplayPatch.IsPlaying}");
-                    break;
-
-                case "FILLER":
-                    HandleFiller(parts);
-                    break;
-
-                case "ITEM":
-                    if (parts.Length != 3)
+            case "APDEATH":
+                if (parts.Length != 2)
                     {
-                        Send("ERROR Usage: ITEM name quantity");
+                        Send("ERROR Invalid DeathLink command");
                         return;
                     }
-                    string item = parts[1];
+                DeathLinkPatch.RequestDeath(parts[1]);
+                break;
 
-                    int quantity;
+            case "STATUS":
+                Send($"STATUS {GameState.CurrentCity} " + $"{GameState.CurrentMode} " + $"{GameState.CurrentScore} " + $"{GameplayPatch.IsPlaying}");
+                break;
 
-                    if (!int.TryParse(parts[2], out quantity) || quantity < 1 || quantity > 100)
-                    {
-                        Send("ERROR Invalid quantity");
-                        return;
-                    }
+            case "FILLER":
+                HandleFiller(parts);
+                break;
 
-                    string[] allowedItems = { "Concrete",   "Motorway",     "Bridge",
-                                          "Roundabout", "TrafficLight", "Tunnel" };
+            case "ITEM":
+                if (parts.Length != 3)
+                {
+                    Send("ERROR Usage: ITEM name quantity");
+                    return;
+                }
+                string item = parts[1];
 
-                    if (Array.IndexOf(allowedItems, item) < 0)
-                    {
-                        Send("ERROR Invalid item");
-                        return;
-                    }
+                int quantity;
 
-                    if (!GameplayPatch.IsPlaying)
-                    {
-                        Send("ERROR No active game");
-                        return;
-                    }
-                    bool success = ItemManager.GiveItem(item, quantity);
+                if (!int.TryParse(parts[2], out quantity) || quantity < 1 || quantity > 100)
+                {
+                    Send("ERROR Invalid quantity");
+                    return;
+                }
 
-                    if (success)
-                    {
-                        Send($"SUCCESS {item} {quantity}");
-                    }
-                    else
-                    {
-                        Send($"ERROR Item grant unverified {item}");
-                    }
+                string[] allowedItems = [ "Concrete",   "Motorway",     "Bridge", "Roundabout", "TrafficLight", "Tunnel" ];
 
-                    break;
+                if (Array.IndexOf(allowedItems, item) < 0)
+                {
+                    Send("ERROR Invalid item");
+                    return;
+                }
 
-                default:
-                    Send("ERROR Unknown command");
-                    break;
+                if (!GameplayPatch.IsPlaying)
+                {
+                    Send("ERROR No active game");
+                    return;
+                }
+                bool success = ItemManager.GiveItem(item, quantity);
+
+                if (success)
+                {
+                    Send($"SUCCESS {item} {quantity}");
+                }
+                else
+                {
+                    Send($"ERROR Item grant unverified {item}");
+                }
+
+                break;
+
+            default:
+                Send("ERROR Unknown command");
+                break;
             }
         }
 

@@ -211,6 +211,11 @@ namespace APMenu
                 color = new Color(1.00f, 0.68f, 0.22f);
                 break;
 
+            case "DEATH":
+                title.text = "DEATHLINK";
+                color = new Color(1.00f, 0.32f, 0.32f);
+                break;
+
             case "VICTORY":
                 title.text = "GOAL COMPLETE";
                 color = new Color(1.00f, 0.85f, 0.25f);
@@ -222,6 +227,7 @@ namespace APMenu
                 break;
             }
 
+
             title.color = color;
             accentImage.color = color;
 
@@ -230,6 +236,75 @@ namespace APMenu
             group.alpha = 0f;
 
             panel.gameObject.SetActive(true);
+        }
+
+        private void Update()
+        {
+            string next = null;
+            bool reset;
+
+            lock (gate)
+            {
+                reset = clearRequested;
+                clearRequested = false;
+
+                if ((reset || !displaying) && notifications.Count > 0)
+                    next = notifications.Dequeue();
+            }
+
+            // Clear active notifications on disconnect.
+            if (reset)
+            {
+                displaying = false;
+                panel.gameObject.SetActive(false);
+            }
+
+            // Display the next queued notification.
+            if (!displaying)
+            {
+                if (next == null)
+                    return;
+
+                Show(next);
+            }
+
+            elapsed += Time.unscaledDeltaTime;
+
+            // Fade in.
+            if (elapsed < FadeIn)
+            {
+                float progress = elapsed / FadeIn;
+
+                group.alpha = progress;
+
+                panel.anchoredPosition = new Vector2(
+                    0f,
+                    Mathf.Lerp(20f, 40f, progress)
+                );
+
+                return;
+            }
+
+            // Remain visible.
+            if (elapsed < FadeIn + DisplayTime)
+            {
+                group.alpha = 1f;
+                panel.anchoredPosition = new Vector2(0f, 40f);
+
+                return;
+            }
+
+            // Fade out.
+            float fadeProgress =
+                (elapsed - FadeIn - DisplayTime) / FadeOut;
+
+            group.alpha = 1f - Mathf.Clamp01(fadeProgress);
+
+            if (fadeProgress >= 1f)
+            {
+                displaying = false;
+                panel.gameObject.SetActive(false);
+            }
         }
     }
 }

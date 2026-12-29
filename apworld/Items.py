@@ -1,6 +1,6 @@
 from BaseClasses import Item, ItemClassification
 
-from .Cities import CITIES, CITY_IDS, MODES, MODE_IDS, get_map_name
+from .Cities import CITIES, CITY_IDS, MODE_IDS, MODES, get_map_name
 
 
 class MiniMotorwaysItem(Item):
@@ -45,31 +45,17 @@ def weekly_item_id(city, mode):
 # City unlocks and weekly rewards
 for city in CITIES:
     name = city_item_name(city)
-
-    item_table[name] = (
-        CITY_ITEM_BASE + CITY_IDS[city],
-        ItemClassification.progression
-    )
-
+    item_table[name] = (CITY_ITEM_BASE + CITY_IDS[city], ItemClassification.progression)
     city_unlock_items.add(name)
-
     for mode in MODES:
         name = weekly_item_name(city, mode)
-
-        item_table[name] = (
-            weekly_item_id(city, mode),
-            ItemClassification.progression
-        )
-
+        item_table[name] = (weekly_item_id(city, mode), ItemClassification.progression)
         weekly_reward_items.add(name)
 
 
 # Consumable filler items
 for name, (offset, weight) in FILLER_ITEMS.items():
-    item_table[name] = (
-        FILLER_BASE + offset,
-        ItemClassification.filler
-    )
+    item_table[name] = (FILLER_BASE + offset, ItemClassification.filler)
 
 
 item_name_groups = {
