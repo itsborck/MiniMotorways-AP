@@ -24,33 +24,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="$(LoaderDir)\MelonLoader.dll"
-               Private="false" />
-
-    <Reference Include="$(LoaderDir)\0Harmony.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.UI.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.UIModule.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.TextRenderingModule.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll"
-               Private="false" />
-
-    <Reference Include="$(ManagedDir)\netstandard.dll"
-               Condition="Exists('$(ManagedDir)\netstandard.dll')"
-               Private="false" />
+    <Reference Include="$(LoaderDir)\MelonLoader.dll" Private="false" />
+    <Reference Include="$(LoaderDir)\0Harmony.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(ManagedDir)\netstandard.dll" Condition="Exists('$(ManagedDir)\netstandard.dll')" Private="false" />
   </ItemGroup>
 
   <Target Name="DeployMenu" AfterTargets="Build" Condition="'$(DeployToGame)' != 'false'">
@@ -72,5 +54,7 @@
       Importance="high" />
 
   </Target>
-
+<ItemGroup>
+  <Compile Include="..\APLog.cs" Link="APLog.cs" />
+</ItemGroup>
 </Project>

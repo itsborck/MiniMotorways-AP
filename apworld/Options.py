@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, OptionDict, PerGameCommonOptions, Range, Toggle
 
 
 class CityCount(Range):
@@ -145,6 +145,40 @@ class DeathLinkEnabled(Toggle):
     display_name = "DeathLink"
     default = 0
 
+class Traps(Toggle):
+    """
+    Enables trap items in the item pool.
+    
+    Traps replace eligible filler items.
+    """
+
+    display_name = "Traps"
+    default = 0
+
+class TrapPercentage(Range):
+    """
+    Percentage of available filler items replaced with traps.
+    """
+
+    display_name = "Trap Percentage"
+    range_start = 0
+    range_end = 100
+    default = 15
+
+class TrapWeights(OptionDict):
+    """
+    Relative likelihood of each trap.
+
+    Set a weight to 0 to disable a trap.
+    Weights do not need to total 100.
+    """
+
+    display_name = "Trap Weights"
+    default = {
+        "road_shortage": 60,
+        "budget_cuts": 40,
+    }
+
 @dataclass
 class MotorwaysOptions(PerGameCommonOptions):
     city_count: CityCount
@@ -156,3 +190,6 @@ class MotorwaysOptions(PerGameCommonOptions):
     required_maps: RequiredMaps
     normal_goal_score: NormalGoalScore
     death_link: DeathLinkEnabled
+    traps: Traps
+    trap_percentage: TrapPercentage
+    trap_weights: TrapWeights

@@ -37,7 +37,7 @@ namespace MiniMotorwaysAP.Patches
             }
 
             harmony.Patch(start, prefix: new HarmonyMethod(typeof(ChallengePatch), nameof(OnGameStart)));
-            MelonLogger.Msg("[AP MODE] Challenge detection patched!");
+            APLog.Debug("[AP MODE] Challenge detection patched!");
         }
 
         public static void OnGameStart(object __1, object __2)
@@ -58,11 +58,11 @@ namespace MiniMotorwaysAP.Patches
                 }
 
                 WeeklyProgressionPatch.Reset();
-                MelonLogger.Msg("[AP MODE] ========================");
-                MelonLogger.Msg($"[AP MODE] Game mode: {mode}");
-                MelonLogger.Msg($"[AP MODE] Challenge type: {ChallengeType}");
-                MelonLogger.Msg($"[AP MODE] Challenge index: {ChallengeIndex}");
-                MelonLogger.Msg("[AP MODE] ========================");
+                APLog.Debug("[AP MODE] ========================");
+                APLog.Debug($"[AP MODE] Game mode: {mode}");
+                APLog.Debug($"[AP MODE] Challenge type: {ChallengeType}");
+                APLog.Debug($"[AP MODE] Challenge index: {ChallengeIndex}");
+                APLog.Debug("[AP MODE] ========================");
             }
             catch (Exception ex)
             {

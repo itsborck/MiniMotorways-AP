@@ -42,7 +42,7 @@ namespace MiniMotorwaysAP.Patches
             {
                 harmony.Patch(leaving, prefix: new HarmonyMethod(typeof(GameplayPatch), nameof(OnExit)));
             }
-            MelonLogger.Msg("[AP] Gameplay detection patched!");
+            APLog.Debug("[AP] Gameplay detection patched!");
         }
 
         public static void OnEnter(object __instance)
@@ -60,7 +60,7 @@ namespace MiniMotorwaysAP.Patches
 
                 if (IsPlaying)
                 {
-                    MelonLogger.Msg("[AP] Gameplay started!");
+                    APLog.Debug("[AP] Gameplay started!");
                 }
                 else
                 {

@@ -50,10 +50,10 @@ namespace MiniMotorwaysAP.Patches
                 {
                     return;
                 }
-                MelonLogger.Msg("[AP SAVE] Matching run found.");
-                MelonLogger.Msg($"[AP SAVE] Saved week: {savedWeek}");
-                MelonLogger.Msg($"[AP SAVE] Saved skipped: {savedSkipped}");
-                MelonLogger.Msg($"[AP SAVE] Pending choices: {pending.Count}");
+                APLog.Debug("[AP SAVE] Matching run found.");
+                APLog.Debug($"[AP SAVE] Saved week: {savedWeek}");
+                APLog.Debug($"[AP SAVE] Saved skipped: {savedSkipped}");
+                APLog.Debug($"[AP SAVE] Pending choices: {pending.Count}");
 
                 // Only restore an exact matching snapshot.
 
@@ -70,7 +70,7 @@ namespace MiniMotorwaysAP.Patches
                 if (pending.Count == 0 && granted == claimed)
                 {
                     skippedUpgrades = savedSkipped;
-                    MelonLogger.Msg("[AP SAVE] Restored skipped counter.");
+                    APLog.Debug("[AP SAVE] Restored skipped counter.");
                     return;
                 }
 
@@ -96,8 +96,8 @@ namespace MiniMotorwaysAP.Patches
                     }
                     skippedUpgrades = savedSkipped;
                     MelonLogger.Msg("[AP SAVE] Restoration successful!");
-                    MelonLogger.Msg($"[AP SAVE] Removed " + $"{savedSkipped} reconstructed upgrades.");
-                    MelonLogger.Msg($"[AP SAVE] Restored skipped count: " + $"{skippedUpgrades}");
+                    APLog.Debug($"[AP SAVE] Removed " + $"{savedSkipped} reconstructed upgrades.");
+                    APLog.Debug($"[AP SAVE] Restored skipped count: " + $"{skippedUpgrades}");
                 }
                 catch
                 {

@@ -37,7 +37,8 @@ namespace MiniMotorwaysAP.Archipelago
 
         public static string SessionId
         {
-            get {
+            get
+            {
                 lock (sync)
                 {
                     return active ? sessionId : "";
@@ -67,12 +68,12 @@ namespace MiniMotorwaysAP.Archipelago
                 startingRewards = pendingStartingRewards;
                 sessionId = pendingSessionId;
                 active = true;
-                MelonLogger.Msg("[AP WEEKLY] Inventory synchronized.");
-                MelonLogger.Msg($"[AP WEEKLY] Starting rewards: {startingRewards}");
+                APLog.Debug("[AP WEEKLY] Inventory synchronized.");
+                APLog.Debug($"[AP WEEKLY] Starting rewards: {startingRewards}");
 
                 foreach (var entry in rewards)
                 {
-                    MelonLogger.Msg($"[AP WEEKLY] {entry.Key} | " + $"Received: {entry.Value} | " +
+                    APLog.Debug($"[AP WEEKLY] {entry.Key} | " + $"Received: {entry.Value} | " +
                                     $"Total: {entry.Value + startingRewards}");
                 }
             }

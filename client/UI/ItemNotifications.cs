@@ -211,6 +211,11 @@ namespace APMenu
                 color = new Color(1.00f, 0.68f, 0.22f);
                 break;
 
+            case "TRAP":
+                title.text = "TRAP RECEIVED";
+                color = new Color(1.00f, 0.25f, 0.25f);
+                break;
+
             case "DEATH":
                 title.text = "DEATHLINK";
                 color = new Color(1.00f, 0.32f, 0.32f);

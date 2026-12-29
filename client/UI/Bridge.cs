@@ -72,16 +72,16 @@ namespace APMenu
                 exe = FindPython();
                 arguments = "-u NativeClient.py";
             }
-            MelonLogger.Msg("[AP MENU] Starting " + exe);
+            APLog.Debug("[AP MENU] Starting " + exe);
             var p = new Process
             {
-                StartInfo = new System.Diagnostics.ProcessStartInfo(exe, arguments) 
+                StartInfo = new System.Diagnostics.ProcessStartInfo(exe, arguments)
                 {
                     WorkingDirectory = Entry.Dir,
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    RedirectStandardInput = true, 
-                    RedirectStandardOutput = true, 
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
                     RedirectStandardError = true
                 }
             };

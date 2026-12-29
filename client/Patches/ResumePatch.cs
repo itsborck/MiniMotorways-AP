@@ -57,7 +57,7 @@ namespace MiniMotorwaysAP.Patches
             }
 
             harmony.Patch(step, prefix: new HarmonyMethod(typeof(ResumePatch), nameof(OnStep)));
-            MelonLogger.Msg("[AP SAVE] Resume detection patched!");
+            APLog.Debug("[AP SAVE] Resume detection patched!");
         }
 
         public static void OnStep(object __instance)
@@ -125,13 +125,13 @@ namespace MiniMotorwaysAP.Patches
                 CityPatch.CurrentInstanceId = instanceId ?? "";
 
                 WeeklyProgressionPatch.Reset();
-                MelonLogger.Msg("[AP SAVE] ===== RUN RECOVERED =====");
-                MelonLogger.Msg($"[AP SAVE] City: {city}");
-                MelonLogger.Msg($"[AP SAVE] Mode: {mode}");
-                MelonLogger.Msg($"[AP SAVE] Score: {score}");
-                MelonLogger.Msg($"[AP SAVE] Instance ID: {instanceId}");
-                MelonLogger.Msg($"[AP SAVE] Challenge: {challengeType}");
-                MelonLogger.Msg("[AP SAVE] =========================");
+                APLog.Debug("[AP SAVE] ===== RUN RECOVERED =====");
+                APLog.Debug($"[AP SAVE] City: {city}");
+                APLog.Debug($"[AP SAVE] Mode: {mode}");
+                APLog.Debug($"[AP SAVE] Score: {score}");
+                APLog.Debug($"[AP SAVE] Instance ID: {instanceId}");
+                APLog.Debug($"[AP SAVE] Challenge: {challengeType}");
+                APLog.Debug("[AP SAVE] =========================");
             }
             catch (Exception ex)
             {

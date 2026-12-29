@@ -29,6 +29,12 @@ FILLER_ITEMS = {
     "Motorway": (7, 5),
 }
 
+#Trap items
+TRAP_ITEMS = {
+    "Road Shortage": 8803001,
+    "Budget Cuts": 8803002,
+}
+
 
 def city_item_name(city):
     return f"Unlock {CITIES[city]}"
@@ -57,9 +63,14 @@ for city in CITIES:
 for name, (offset, weight) in FILLER_ITEMS.items():
     item_table[name] = (FILLER_BASE + offset, ItemClassification.filler)
 
+# Trap items
+for name, item_id in TRAP_ITEMS.items():
+    item_table[name] = (item_id, ItemClassification.trap)
+
 
 item_name_groups = {
     "City Unlocks": city_unlock_items,
     "Weekly Rewards": weekly_reward_items,
     "Filler Items": set(FILLER_ITEMS),
+    "Trap Items": set(TRAP_ITEMS),
 }

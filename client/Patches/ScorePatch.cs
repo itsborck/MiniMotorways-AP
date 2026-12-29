@@ -29,12 +29,12 @@ namespace MiniMotorwaysAP.Patches
             }
 
             harmony.Patch(addScore, postfix: new HarmonyMethod(typeof(ScorePatch), nameof(OnScoreAdded)));
-            MelonLogger.Msg("[AP] AddScore patched!");
+            APLog.Debug("[AP] AddScore patched!");
 
             if (reset != null)
             {
                 harmony.Patch(reset, postfix: new HarmonyMethod(typeof(ScorePatch), nameof(OnScoreReset)));
-                MelonLogger.Msg("[AP] Score reset patched!");
+                APLog.Debug("[AP] Score reset patched!");
             }
         }
 

@@ -1,7 +1,7 @@
 from worlds.AutoWorld import World
 
 from .Cities import CITIES, CITY_IDS
-from .Items import (FILLER_ITEMS, MiniMotorwaysItem, city_item_name, item_table, weekly_item_name)
+from .Items import (FILLER_ITEMS, TRAP_ITEMS, MiniMotorwaysItem, city_item_name, item_table, weekly_item_name)
 from .Locations import (VANILLA_REQUIREMENTS, location_name_groups, location_table, vanilla_location_id)
 from .Options import MotorwaysOptions
 from .Regions import create_regions
@@ -11,7 +11,7 @@ from .Rules import required_copies, set_rules
 
 CITY_ITEMS = {city_item_name(city) for city in CITIES}
 WEEKLY_ITEMS = {weekly_item_name(city, "normal") for city in CITIES}
-AVAILABLE_ITEMS = CITY_ITEMS | WEEKLY_ITEMS | set(FILLER_ITEMS)
+AVAILABLE_ITEMS = CITY_ITEMS | WEEKLY_ITEMS | set(FILLER_ITEMS) | set(TRAP_ITEMS)
 
 
 class MotorwaysWorld(World):
@@ -30,6 +30,7 @@ class MotorwaysWorld(World):
         "City Unlocks": CITY_ITEMS,
         "Weekly Rewards": WEEKLY_ITEMS,
         "Filler Items": set(FILLER_ITEMS),
+        "Traps": set(TRAP_ITEMS),
     }
     location_name_groups = location_name_groups
 
@@ -120,7 +121,45 @@ class MotorwaysWorld(World):
             )
             pool.extend(extra_rewards[:optional_reward_count])
 
-        # Fill unused locations
+        # Calculate available filler locations
+        slots = location_count - len(pool)
+        trap_count = 0
+
+        if self.options.traps.value:
+            percentage = self.options.trap_percentage.value
+
+            trap_count = (slots * percentage + 50) // 100
+
+        # Generate traps
+        if trap_count:
+            weights = self.options.trap_weights.value
+
+            keys = ("road_shortage", "budget_cuts")
+
+            if set(weights) - set(keys):
+                raise ValueError("Unknown Mini Motorways trap weight.")
+
+            values = [weights.get(key, 0) for key in keys]
+
+            if (
+                any(type(value) is not int or not 0 <= value <= 100
+                    for value in values)
+                or not any(values)
+            ):
+                raise ValueError(
+                    "Trap weights must be between 0 and 100 "
+                    "with at least one positive weight."
+                )
+
+            pool.extend(
+                self.random.choices(
+                    ["Road Shortage", "Budget Cuts"],
+                    weights=values,
+                    k=trap_count,
+                )
+            )
+
+        # Fill remaining locations
         while len(pool) < location_count:
             pool.append(self.get_filler_item_name())
         self.multiworld.itempool.extend(self.create_item(name) for name in pool)

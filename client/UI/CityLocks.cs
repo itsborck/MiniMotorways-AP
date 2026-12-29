@@ -54,7 +54,7 @@ namespace APMenu
             {
                 string key = city.GetValue(map, null).ToString();
                 bool ok = key != "None" && allowed != null && allowed.Contains(key);
-                MelonLogger.Msg("[AP GUARD] " + (ok ? "ALLOW " : "BLOCK ") + key + " via " + source);
+                APLog.Debug("[AP GUARD] " + (ok ? "ALLOW " : "BLOCK ") + key + " via " + source);
                 return ok;
             }
             catch (Exception e)
@@ -79,14 +79,14 @@ namespace APMenu
                 // Preserve vanilla behavior outside of Archipelago.
                 if (owner == null)
                     return true;
-                
+
                 try
                 {
                     object map = buttonMap.GetValue(__instance);
 
                     if (map == null)
                         return true;
-                    
+
                     string name = city.GetValue(map, null).ToString();
 
                     if (name == "None")
@@ -96,7 +96,7 @@ namespace APMenu
 
                     if (!unlocked)
                     {
-                        MelonLogger.Msg($"[AP CITY] Prevented forced unlock: {name}");
+                        APLog.Debug($"[AP CITY] Prevented forced unlock: {name}");
                         return false;
                     }
                     return true;
@@ -142,14 +142,14 @@ namespace APMenu
                 harmony.Patch(transition, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeTransition)));
                 harmony.Patch(select, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeSelect)));
                 Installed = true;
-                MelonLogger.Msg("[AP CITY] MapDefinition.IsLocked patched");
+                APLog.Debug("[AP CITY] MapDefinition.IsLocked patched");
 
                 // Prevent the game from visually unlocking AP-locked cities.
                 var hackUnlock = button.GetMethod("HackSetUnlocked", flags, null, Type.EmptyTypes, null);
                 if (hackUnlock != null)
                 {
                     harmony.Patch(hackUnlock, prefix: new HarmonyMethod(typeof(CityLocks), nameof(BeforeHackSetUnlocked)));
-                    MelonLogger.Msg("[AP CITY] HackSetUnlocked patched");
+                    APLog.Debug("[AP CITY] HackSetUnlocked patched");
                 }
                 else
                 {

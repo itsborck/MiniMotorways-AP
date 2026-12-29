@@ -45,10 +45,10 @@ namespace MiniMotorwaysAP.Patches
                 MelonLogger.Error("[AP] Correct Tick method not found.");
                 return;
             }
-            MelonLogger.Msg($"[AP] Patching: {tickMethod}");
+            APLog.Debug($"[AP] Patching: {tickMethod}");
 
             harmony.Patch(tickMethod, postfix: new HarmonyMethod(typeof(GameTickPatch), nameof(OnGameTick)));
-            MelonLogger.Msg("[AP] GameUIScreen.Tick patched!");
+            APLog.Debug("[AP] GameUIScreen.Tick patched!");
         }
 
         public static void OnGameTick(object __instance)

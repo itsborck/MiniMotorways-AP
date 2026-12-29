@@ -320,6 +320,15 @@ namespace MiniMotorwaysAP.Archipelago
                 if (quantity != 1)
                     return;
                 break;
+            
+            case "RoadShortage":
+                if (quantity != 5)
+                    return;
+                break;
+            case "BudgetCuts":
+                if (quantity != 1)
+                    return;
+                break;
 
             default:
                 return;
@@ -350,6 +359,55 @@ namespace MiniMotorwaysAP.Archipelago
             // Already delivered during this seed.
             if (File.Exists(receipt))
             {
+                Send($"FILLER_OK {seed} {index}");
+                return;
+            }
+
+            bool isTrap =
+                item == "RoadShortage" ||
+                item == "BudgetCuts";
+
+            if (isTrap)
+            {
+                if (seed != WeeklyRewardManager.SessionId ||
+                    GameState.GetAPMode() != "normal")
+                {
+                    return;
+                }
+
+                // Reserve the receipt before applying a destructive effect.
+                // Prevent repeated removal if the connection drops.
+                try
+                {
+                    using (var file = new FileStream(
+                        receipt,
+                        FileMode.CreateNew,
+                        FileAccess.Write,
+                        FileShare.None))
+                    using (var writer = new StreamWriter(file))
+                    {
+                        writer.WriteLine($"{city} {item} {quantity}");
+                    }
+                }
+                catch (IOException ex)
+                {
+                    MelonLogger.Warning(
+                        "[AP TRAP] Could not reserve receipt: " + ex.Message
+                    );
+
+                    return;
+                }
+
+                bool applied = ItemManager.ApplyTrap(item);
+
+                if (!applied)
+                {
+                    MelonLogger.Warning(
+                        $"[AP TRAP] {item} could not be applied. " +
+                        $"Skipping to prevent repeated inventory removal."
+                    );
+                }
+
                 Send($"FILLER_OK {seed} {index}");
                 return;
             }

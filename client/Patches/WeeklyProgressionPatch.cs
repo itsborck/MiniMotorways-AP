@@ -69,10 +69,10 @@ namespace MiniMotorwaysAP.Patches
             harmony.Patch(grantedGetter, postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(AdjustGrantedCount)));
 
             harmony.Patch(step, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeStep)), postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(OnStep)), finalizer: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(AfterStep)));
-            MelonLogger.Msg("[AP WEEKLY] Upgrade scheduling patched!");
+            APLog.Debug("[AP WEEKLY] Upgrade scheduling patched!");
 
             harmony.Patch(grant, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeGrant)));
-            MelonLogger.Msg("[AP WEEKLY] Weekly progression patched!");
+            APLog.Debug("[AP WEEKLY] Weekly progression patched!");
         }
 
         private static bool IsNormalRun()
@@ -195,7 +195,7 @@ namespace MiniMotorwaysAP.Patches
 
                 if (allowed)
                 {
-                    MelonLogger.Msg($"[AP WEEKLY] ALLOWED | {city} | " + $"Week {week} | Unlocked: {unlocked}");
+                    APLog.Debug($"[AP WEEKLY] ALLOWED | {city} | " + $"Week {week} | Unlocked: {unlocked}");
                     return true;
                 }
 
@@ -219,7 +219,7 @@ namespace MiniMotorwaysAP.Patches
                 int actualClaimed = (int)totalClaimedProperty.GetValue(schedulingDatabase, null);
 
                 RunStateManager.Save(CityPatch.CurrentInstanceId, city, week, skippedUpgrades, actualClaimed);
-                MelonLogger.Msg($"[AP WEEKLY] BLOCKED | {city} | " + $"Week {week} | " + $"Unlocked: {unlocked} | " + $"Skipped: {skippedUpgrades}");
+                APLog.Debug($"[AP WEEKLY] BLOCKED | {city} | " + $"Week {week} | " + $"Unlocked: {unlocked} | " + $"Skipped: {skippedUpgrades}");
                 return false;
             }
             catch (Exception ex)

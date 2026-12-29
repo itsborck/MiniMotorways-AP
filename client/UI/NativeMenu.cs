@@ -8,8 +8,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-[assembly:MelonInfo(typeof(APMenu.Entry), "Archipelago Menu", "0.1.2", "itsborck")]
-[assembly:MelonGame("Dinosaur Polo Club", "Mini Motorways")]
+[assembly: MelonInfo(typeof(APMenu.Entry), "Archipelago Menu", "0.1.2", "itsborck")]
+[assembly: MelonGame("Dinosaur Polo Club", "Mini Motorways")]
 
 namespace APMenu
 {
@@ -81,7 +81,7 @@ namespace APMenu
                     }
                 }
             }
-            MelonLogger.Msg($"[AP MENU] Transition hooks installed: {installed}");
+            APLog.Debug($"[AP MENU] Transition hooks installed: {installed}");
             if (installed == 0)
             {
                 MelonLogger.Error("[AP MENU] No transition hooks installed!");
@@ -94,10 +94,10 @@ namespace APMenu
                 return;
             if (ReferenceEquals(current, __instance))
                 return;
-            
+
             Type type = __instance.GetType();
 
-            MelonLogger.Msg($"[AP MENU] Screen: {type.FullName}");
+            APLog.Debug($"[AP MENU] Screen: {type.FullName}");
 
             current = __instance;
             string name = type.Name.ToLowerInvariant();
@@ -157,7 +157,7 @@ namespace APMenu
 
         static RectTransform Box(Transform parent, string id, float x, float y, float width, float height)
         {
-            var rect = (RectTransform) new GameObject(id, typeof(RectTransform)).transform;
+            var rect = (RectTransform)new GameObject(id, typeof(RectTransform)).transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
             rect.sizeDelta = new Vector2(width, height);
@@ -276,8 +276,10 @@ namespace APMenu
                 inputs[i] = f;
             }
             status = Label(form, "Ready", 16, 0, -150, 420, 56, ink);
-            action = ButtonAt(card, "Connect", -108, -216, 204, green, ink, Connect);
-            ButtonAt(card, "Close", 108, -216, 204, ink, Color.white, () => Show(false));
+            action = ButtonAt(card, "Connect", -166, -216, 154, green, ink, Connect);
+            action.fontSize = 18;
+            BuildDebugMenu(card);
+            ButtonAt(card, "Close", 166, -216, 154, ink, Color.white, () => Show(false));
             Show(false);
         }
 
@@ -335,7 +337,7 @@ namespace APMenu
         private void OnDisable()
         {
             if (panel != null && inputs[3] != null)
-            Show(false);
+                Show(false);
         }
 
         void Update()

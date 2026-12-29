@@ -29,6 +29,10 @@ FILLER_ITEMS = {
     8802005: ("Bridge", 1),
     8802006: ("Tunnel", 1),
     8802007: ("Motorway", 1),
+
+    # Traps
+    8803001: ("RoadShortage", 5),
+    8803002: ("BudgetCuts", 1),
 }
 FILLER_NAMES = {
     8802001: "5 Road Tiles",
@@ -38,6 +42,11 @@ FILLER_NAMES = {
     8802005: "Bridge",
     8802006: "Tunnel",
     8802007: "Motorway",
+}
+
+TRAP_NAMES = {
+    8803001: "Road Shortage",
+    8803002: "Budget Cuts",
 }
 WEEKLY_LOCATION_BASE = 8810000
 MOD_HOST = "127.0.0.1"
@@ -117,7 +126,11 @@ def notify_item(item_id, sender, city_items, weekly_items):
 
         notify(f"{city} - Weekly Reward{source}", "RECEIVED")
         return
-
+    if item_id in TRAP_NAMES:
+        name = TRAP_NAMES[item_id]
+        
+        notify(f"{name}{source}", "TRAP")
+        return
     if item_id in FILLER_NAMES:
         name = FILLER_NAMES[item_id]
 

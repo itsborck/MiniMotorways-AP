@@ -60,7 +60,7 @@ namespace MiniMotorwaysAP.Archipelago
                     {
                         File.Move(temporary, path);
                     }
-                    MelonLogger.Msg($"[AP SAVE] Saved {city} | " + $"Week: {week} | " +
+                    APLog.Debug($"[AP SAVE] Saved {city} | " + $"Week: {week} | " +
                                     $"Skipped: {skipped}");
                 }
             }

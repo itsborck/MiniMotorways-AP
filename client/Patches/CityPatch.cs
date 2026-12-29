@@ -36,7 +36,7 @@ namespace MiniMotorwaysAP.Patches
             }
 
             harmony.Patch(startGame, postfix: new HarmonyMethod(typeof(CityPatch), nameof(OnGameStarted)));
-            MelonLogger.Msg("[AP] City detection patched.");
+            APLog.Debug("[AP] City detection patched.");
         }
 
         public static void OnGameStarted(object __instance)
@@ -54,11 +54,11 @@ namespace MiniMotorwaysAP.Patches
                     return;
                 }
                 CurrentInstanceId = instanceIdProperty?.GetValue(__instance, null)?.ToString() ?? "";
-                MelonLogger.Msg("[AP SAVE] ========================");
-                MelonLogger.Msg($"[AP SAVE] City: {city}");
-                MelonLogger.Msg($"[AP SAVE] Mode: {mode}");
-                MelonLogger.Msg($"[AP SAVE] Instance ID: {CurrentInstanceId}");
-                MelonLogger.Msg("[AP SAVE] ========================");
+                APLog.Debug("[AP SAVE] ========================");
+                APLog.Debug($"[AP SAVE] City: {city}");
+                APLog.Debug($"[AP SAVE] Mode: {mode}");
+                APLog.Debug($"[AP SAVE] Instance ID: {CurrentInstanceId}");
+                APLog.Debug("[AP SAVE] ========================");
 
                 GameState.StartRun(city, mode);
             }
