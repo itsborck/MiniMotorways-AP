@@ -16,6 +16,7 @@ class GoalManager:
         self.required = int(slot_data["required_maps"])
         self.targets = slot_data["goal_scores"]
         self.completed = set()
+        self.records = {}
         self.victory_sent = False
         identity = json.dumps(
             [
@@ -41,6 +42,16 @@ class GoalManager:
         if not self.path.exists():
             return
         data = json.loads(self.path.read_text(encoding="utf-8"))
+        for city, record in data.get("records", {}).items():
+            if city in self.cities and isinstance(record, dict):
+                self.records[city] = {
+                    key: value
+                    for key, value in record.items()
+                    if key in ("SCORE", "WEEK")
+                    and type(value) in (int)
+                    and value >= 0
+                }
+
         for city, mode in data.get("completed", []):
             if city not in self.cities:
                 continue
@@ -49,10 +60,23 @@ class GoalManager:
             self.completed.add((city, mode))
 
     def save(self):
-        data = {"completed": sorted(self.completed)}
+        data = {
+            "completed": sorted(self.completed),
+            "records": self.records,
+            }
         temporary = self.path.with_suffix(".tmp")
         temporary.write_text(json.dumps(data, indent=4), encoding="utf-8")
         temporary.replace(self.path)
+
+    def record_best(self, city, command, value):
+        record = self.records.get(city, {})
+
+        if value <= record.get(command, -1):
+            return False
+
+        record[command] = value
+        self.save()
+        return True
 
     def update_score(self, city, mode, score):
         if city not in self.cities:

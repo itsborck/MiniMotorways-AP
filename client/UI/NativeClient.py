@@ -501,6 +501,24 @@ def progress_line(slot, goals, allowed, counts, confirmed, locations):
         # Goal completion
         state = "Complete" if (city, "normal") in goals.completed else "Open"
 
+        record = goals.records.get(city, {})
+
+        score_floor = (int(goals.targets["normal"]) if state == "Complete" else 0)
+        week_floor = max((week for week, location in enumerate(weekly_ids(slot["city_ids"][city], slot["weekly_checks"]), start=1,) if location in confirmed), default=0)
+
+        def best(key, floor):
+            value = record.get(key)
+
+            if floor and (value is None or value < floor):
+                return f"{floor}+"
+
+            return "-" if value is None else str(value)
+
+        best_score = record.get("SCORE", score_floor)
+        best_week = record.get("WEEK", week_floor)
+
+        state += f"   Best Score: {best_score}   Best Week: {best_week}"
+
         rows.append(f"{title},{state},{rewards},{completed_weeks}/{len(weeks)},{milestone}")
 
     return "PROGRESS " + "|".join(rows)
@@ -814,6 +832,10 @@ async def session(args):
                         continue
                     if value < 0:
                         continue
+
+                    # Update personal records
+                    if goals.record_best(city, command, value):
+                        update_tracker()
 
                     # Weekly checks
                     if command == "WEEK":

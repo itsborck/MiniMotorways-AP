@@ -35,8 +35,7 @@ namespace MiniMotorwaysAP.Patches
                 return;
             }
 
-            harmony.Patch(startGame,
-                          postfix: new HarmonyMethod(typeof(CityPatch), nameof(OnGameStarted)));
+            harmony.Patch(startGame, postfix: new HarmonyMethod(typeof(CityPatch), nameof(OnGameStarted)));
             MelonLogger.Msg("[AP] City detection patched.");
         }
 

@@ -48,15 +48,12 @@ namespace MiniMotorwaysAP.Patches
             pendingChoicesField = AccessTools.Field(databaseType, "pendingUpgradeChoices");
 
             MethodInfo step =
-                processType.GetMethod("Step", BindingFlags.Instance | BindingFlags.Public |
-                                                  BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                processType.GetMethod("Step", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
             MethodInfo grant =
                 AccessTools.Method(processType, "GrantUpgradeChoice", new Type[] { typeof(int) });
 
-            if (step == null || grant == null || processClockField == null ||
-                processUpgradesField == null || scoreUpgradesField == null || weekProperty == null ||
-                totalGrantedProperty == null || totalClaimedProperty == null)
+            if (step == null || grant == null || processClockField == null || processUpgradesField == null || scoreUpgradesField == null || weekProperty == null || totalGrantedProperty == null || totalClaimedProperty == null)
             {
                 MelonLogger.Error("[AP WEEKLY] Required members missing.");
                 return;
@@ -69,17 +66,12 @@ namespace MiniMotorwaysAP.Patches
                 return;
             }
 
-            harmony.Patch(grantedGetter, postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch),
-                                                                    nameof(AdjustGrantedCount)));
+            harmony.Patch(grantedGetter, postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(AdjustGrantedCount)));
 
-            harmony.Patch(
-                step, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeStep)),
-                postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(OnStep)),
-                finalizer: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(AfterStep)));
+            harmony.Patch(step, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeStep)), postfix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(OnStep)), finalizer: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(AfterStep)));
             MelonLogger.Msg("[AP WEEKLY] Upgrade scheduling patched!");
 
-            harmony.Patch(
-                grant, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeGrant)));
+            harmony.Patch(grant, prefix: new HarmonyMethod(typeof(WeeklyProgressionPatch), nameof(BeforeGrant)));
             MelonLogger.Msg("[AP WEEKLY] Weekly progression patched!");
         }
 
@@ -115,7 +107,6 @@ namespace MiniMotorwaysAP.Patches
                     lastReportedWeek = week;
                     string city = GameState.CurrentCity;
                     MelonLogger.Msg($"[AP CHECK] {city} | Normal | " + $"Completed Week {week}");
-
                     LocalServer.Send($"WEEK {city} normal {week}");
                 }
             }
@@ -204,8 +195,7 @@ namespace MiniMotorwaysAP.Patches
 
                 if (allowed)
                 {
-                    MelonLogger.Msg($"[AP WEEKLY] ALLOWED | {city} | " +
-                                    $"Week {week} | Unlocked: {unlocked}");
+                    MelonLogger.Msg($"[AP WEEKLY] ALLOWED | {city} | " + $"Week {week} | Unlocked: {unlocked}");
                     return true;
                 }
 
@@ -220,8 +210,7 @@ namespace MiniMotorwaysAP.Patches
                     skippedUpgrades = Math.Max(0, skippedUpgrades - 1);
                     lastBlockedWeek = -1;
 
-                    RunStateManager.Save(CityPatch.CurrentInstanceId, city, week, skippedUpgrades,
-                                         (int)totalClaimedProperty.GetValue(schedulingDatabase, null));
+                    RunStateManager.Save(CityPatch.CurrentInstanceId, city, week, skippedUpgrades, (int)totalClaimedProperty.GetValue(schedulingDatabase, null));
                     return true;
                 }
                 lastBlockedWeek = week;
@@ -229,10 +218,8 @@ namespace MiniMotorwaysAP.Patches
                 skippedUpgrades++;
                 int actualClaimed = (int)totalClaimedProperty.GetValue(schedulingDatabase, null);
 
-                RunStateManager.Save(CityPatch.CurrentInstanceId, city, week, skippedUpgrades,
-                                     actualClaimed);
-                MelonLogger.Msg($"[AP WEEKLY] BLOCKED | {city} | " + $"Week {week} | " +
-                                $"Unlocked: {unlocked} | " + $"Skipped: {skippedUpgrades}");
+                RunStateManager.Save(CityPatch.CurrentInstanceId, city, week, skippedUpgrades, actualClaimed);
+                MelonLogger.Msg($"[AP WEEKLY] BLOCKED | {city} | " + $"Week {week} | " + $"Unlocked: {unlocked} | " + $"Skipped: {skippedUpgrades}");
                 return false;
             }
             catch (Exception ex)

@@ -28,8 +28,7 @@ namespace MiniMotorwaysAP.Patches
             }
             challengeTypeField = AccessTools.Field(challengeType, "type");
             challengeIndexField = AccessTools.Field(challengeType, "cityChallengeIndex");
-            MethodInfo start = AccessTools.Method(
-                gameType, "Start", new Type[] { cityType, modeType, challengeType, typeof(bool) });
+            MethodInfo start = AccessTools.Method(gameType, "Start", [cityType, modeType, challengeType, typeof(bool)]);
 
             if (start == null || challengeTypeField == null || challengeIndexField == null)
             {

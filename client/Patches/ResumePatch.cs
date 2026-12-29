@@ -26,8 +26,7 @@ namespace MiniMotorwaysAP.Patches
 
         public static void Apply(HarmonyLib.Harmony harmony)
         {
-            Type processType =
-                GameAssembly.GetTypeByName("Motorways.Processes.AchievementCheckingProcess");
+            Type processType = GameAssembly.GetTypeByName("Motorways.Processes.AchievementCheckingProcess");
             Type cityType = GameAssembly.GetTypeByName("Motorways.Models.CityModel");
             Type scoreType = GameAssembly.GetTypeByName("Motorways.Models.ScoreModel");
             Type challengeType = GameAssembly.GetTypeByName("Motorways.Models.ActiveChallengesModel");
@@ -49,13 +48,9 @@ namespace MiniMotorwaysAP.Patches
             challengeIndexField = AccessTools.Field(challengeType, "cityChallengeIndex");
 
             MethodInfo step =
-                processType.GetMethod("Step", BindingFlags.Instance | BindingFlags.Public |
-                                                  BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                processType.GetMethod("Step", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
-            if (step == null || cityModelField == null || processCityField == null ||
-                scoreCityField == null || cityNameField == null || modeProperty == null ||
-                instanceIdProperty == null || challengesField == null || challengeTypeField == null ||
-                challengeIndexField == null)
+            if (step == null || cityModelField == null || processCityField == null || scoreCityField == null || cityNameField == null || modeProperty == null || instanceIdProperty == null || challengesField == null || challengeTypeField == null || challengeIndexField == null)
             {
                 MelonLogger.Error("[AP SAVE] Resume members missing.");
                 return;
@@ -97,8 +92,7 @@ namespace MiniMotorwaysAP.Patches
                 string mode = modeProperty.GetValue(cityModel, null)?.ToString();
                 string instanceId = instanceIdProperty.GetValue(cityModel, null)?.ToString();
 
-                if (string.IsNullOrEmpty(city) || string.IsNullOrEmpty(mode) || city == "Unknown" ||
-                    city == "None" || mode == "Background")
+                if (string.IsNullOrEmpty(city) || string.IsNullOrEmpty(mode) || city == "Unknown" || city == "None" || mode == "Background")
                 {
                     return;
                 }
@@ -114,8 +108,7 @@ namespace MiniMotorwaysAP.Patches
                 {
                     score = (int)scoreProperty.GetValue(scoreModel, null);
                 }
-                bool needsRecovery = GameState.CurrentCity != city || GameState.CurrentMode != mode ||
-                                     CityPatch.CurrentInstanceId != instanceId;
+                bool needsRecovery = GameState.CurrentCity != city || GameState.CurrentMode != mode || CityPatch.CurrentInstanceId != instanceId;
                 lastScoreModel = scoreModel;
 
                 ChallengePatch.ChallengeType = challengeType;

@@ -33,8 +33,7 @@ namespace MiniMotorwaysAP.Patches
                 int savedWeek;
                 int savedSkipped;
                 int savedClaimed;
-                bool found = RunStateManager.TryLoad(CityPatch.CurrentInstanceId, GameState.CurrentCity,
-                                                     out savedWeek, out savedSkipped, out savedClaimed);
+                bool found = RunStateManager.TryLoad(CityPatch.CurrentInstanceId, GameState.CurrentCity, out savedWeek, out savedSkipped, out savedClaimed);
 
                 if (!found)
                 {
@@ -46,9 +45,8 @@ namespace MiniMotorwaysAP.Patches
                     return;
                 int granted = (int)totalGrantedProperty.GetValue(database, null);
                 int claimed = (int)totalClaimedProperty.GetValue(database, null);
-                IList pending = pendingChoicesField.GetValue(database) as IList;
 
-                if (pending == null || pending.IsReadOnly || pending.IsFixedSize)
+                if (pendingChoicesField.GetValue(database) is not IList pending || pending.IsReadOnly || pending.IsFixedSize)
                 {
                     return;
                 }
@@ -62,8 +60,7 @@ namespace MiniMotorwaysAP.Patches
                 if (week != savedWeek || claimed != savedClaimed ||
                     savedClaimed + savedSkipped != savedWeek)
                 {
-                    MelonLogger.Warning("[AP SAVE] Run state mismatch. " +
-                                        "Leaving upgrade choices unchanged.");
+                    MelonLogger.Warning("[AP SAVE] Run state mismatch. " + "Leaving upgrade choices unchanged.");
                     return;
                 }
 
@@ -83,11 +80,10 @@ namespace MiniMotorwaysAP.Patches
                 if (pending.Count != savedSkipped || granted - claimed != savedSkipped ||
                     granted != week)
                 {
-                    MelonLogger.Warning("[AP SAVE] Unexpected upgrade count. " +
-                                        "Leaving choices unchanged.");
+                    MelonLogger.Warning("[AP SAVE] Unexpected upgrade count. " + "Leaving choices unchanged.");
                     return;
                 }
-                ArrayList backup = new ArrayList(pending);
+                ArrayList backup = [with(pending)];
 
                 try
                 {
